@@ -1,0 +1,168 @@
+# AI
+
+What Sightglass shows about AI work on the Mac: local model servers and the models they hold, coding-tool usage and plan limits for Claude Code, Codex and Cursor, provider status pages, and an on-demand speed test for local models. Everything is read from this Mac unless you switch on one of the outbound reads described below; all of them are off by default.
+
+In the app this is the **AI** area in the main window's **Work** group (⌘7) and the [AI panel](Panel-AI). On the command line it is `sightglass ai` (see [[Command-line tool]]). The code is in [`Sources/SightglassAI`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassAI).
+
+## When it reads
+
+Nothing in the AI module runs until a view watches it. While the AI panel or area is open:
+
+| Part | Interval |
+|---|---|
+| Local model servers | every 5 s |
+| Coding-tool files | every 60 s |
+| Default model-server ports, while no server is found | at most once a minute |
+| Codex live limits (only when switched on) | at most every 5 minutes |
+| Provider status pages (only when switched on) | every 5 minutes |
+
+Provider status is the exception to "only while open": once switched on, it keeps reading every 5 minutes (so incident notifications can arrive) and resumes after a relaunch until you switch it off.
+
+## Local model servers
+
+### Which servers are found
+
+A server is found in three ways ([`ModelServerMonitor.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassAI/Models/ModelServerMonitor.swift)):
+
+1. **A running process** that the owner table classifies as a model server; its listening ports are then asked.
+2. **A default port** that answers with the right JSON shape.
+3. **An endpoint you added.**
+
+| Server | Recognised process | Default port | Asked with |
+|---|---|---|---|
+| Ollama | `ollama`, `ollama_llama_server`, the Ollama app | 11434 | `/api/ps`, `/api/tags`, `/api/version` |
+| LM Studio | the LM Studio app, `~/.lmstudio/`, `lms` | 1234 | `/api/v0/models` |
+| MLX server | `mlx_lm.server`, `mlx-omni-server`, `mlx_vlm.server` | 8080 | OpenAI-compatible `/v1/models` |
+| llama.cpp | `llama-server`, `llama-cpp-server` | 8080 | OpenAI-compatible `/v1/models` |
+| Any other OpenAI-compatible server (vLLM, LocalAI, Jan …) | (none) | add it yourself | `/v1/models` |
+
+Port 5000 is deliberately not probed: macOS's AirPlay Receiver listens there. With no model-server process, no added endpoint and nothing on the default ports, a poll costs a process sweep plus, at most once a minute, three refused loopback connections.
+
+**Only this Mac is contacted.** The HTTP client accepts only `localhost`, `127.0.0.1` and `::1` and refuses any other host before connecting.
+
+### What is shown
+
+Under **Local models**: each model, whether it is loaded, the memory it holds, and the server's name. The full figures (also in `sightglass ai models`):
+
+| Figure | Source |
+|---|---|
+| Model in memory | Ollama `/api/ps` `size` (the SIZE column of `ollama ps`); unavailable for other servers |
+| Model on disk | Ollama `/api/tags`; llama.cpp `meta.size`; unavailable for others |
+| Unload timer | when the server reports when it will unload the model |
+| Server footprint | sum of the physical footprints of the server's processes |
+| Server CPU and energy | the engine's per-process counters (CPU energy only; macOS charges no GPU energy to processes) |
+| System GPU | whole-GPU utilisation, shown as a correlation, not per server |
+
+**Unload** appears for a loaded model on an Ollama server. It asks Ollama to keep the model for zero seconds (`POST /api/generate` with `keep_alive: 0`). Other servers have no unload request.
+
+### Adding and removing endpoints
+
+The **AI** area has a **Model server endpoints** card. Choose the kind (Ollama, LM Studio or OpenAI-compatible server), enter a **Host** and **Port**, and press **Add**. The host must be `localhost`, `127.0.0.1` or `::1`; any other host is refused with "Only this Mac is contacted". Each added endpoint has a **Remove** button. Added endpoints are remembered across launches. With none added, the card says **Default ports only**.
+
+On the command line, `--endpoint <kind>@<port>` (or `<kind>@<host>:<port>`, loopback hosts only) asks one more local server (kind: `ollama`, `lm-studio`, `openai-compatible`).
+
+## Speed test for models
+
+**Test speed** on a model row (or `sightglass ai models --speed-test <model>`) sends one request and measures it. It runs only when you ask; nothing calls it on a timer.
+
+| Setting | Value |
+|---|---|
+| Prompt | "Write a short paragraph about the sea." |
+| Tokens asked for | 128, temperature 0, not streamed |
+| Request | Ollama `/api/generate`; LM Studio `/api/v0/chat/completions`; others `/v1/chat/completions` |
+| Timeout | 120 s (loading a model can take a while) |
+| Power | system power (SMC) sampled every 0.25 s during the test, and for 1 s before it as the idle draw |
+
+| Result | How it is computed |
+|---|---|
+| Tokens per second | measured when the server times generation itself (Ollama `eval_duration`, LM Studio `stats`, llama.cpp `timings`); otherwise tokens ÷ wall time, an estimate that includes reading the prompt |
+| First token | seconds to the first token, where the server reports it |
+| Tokens per watt-hour | tokens ÷ (mean whole-Mac power × wall time); an estimate, because it includes everything else the Mac did. Also given above the idle draw. |
+
+The panel shows tokens per second and time to first token; the command line also prints the energy figures.
+
+## Coding-tool usage
+
+Sightglass reads usage for **Claude Code**, **Codex** and **Cursor** from their local files. Reading is read-only: files are only opened for reading, and Cursor's SQLite databases are opened with `mode=ro`. Message content, code, file names and sign-in data are never read.
+
+| Tool | Files read | Fields read | Never read |
+|---|---|---|---|
+| Claude Code | `~/.claude.json` | `cachedUsageUtilization` only (cut out of the file before decoding) | account fields, projects; the sign-in is in the keychain |
+| Claude Code | `~/.claude/projects/**/*.jsonl`, `~/.config/claude/projects`, `$CLAUDE_CONFIG_DIR/projects` | assistant lines: `message.usage`, `message.id`, `requestId`, `model`, `timestamp` | message content |
+| Codex | `$CODEX_HOME/sessions/**/*.jsonl` and `archived_sessions/*.jsonl` (`$CODEX_HOME` defaults to `~/.codex`) | `token_count` events: `info.total_token_usage`, `rate_limits` | `auth.json` |
+| Cursor | `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` | the one row `cursorAuth/stripeMembershipType` (the plan), by exact-key query | every other row, including the sign-in |
+| Cursor | `~/.cursor/ai-tracking/ai-code-tracking.db` | `ai_code_hashes`: distinct `requestId` per `model` by `createdAt` | code, file names |
+
+### What is shown
+
+Under **Coding tools**, each installed tool's plan limits when a current figure exists: the share of each window used and the countdown to its reset. A source chip says where the figure came from: **Live** (Claude Code's status line), **CLI** (the codex command), **Local files**, or **Estimate**. A limit older than 15 minutes, or from a read that failed, is shown as stale with when it was last true; a window that has ended is never shown. A tool with no current limit shows a dash and the reason, never "no limit". Cursor has no local source for its limit, so it always shows **Limit not reported locally**.
+
+The **Tokens** section in the **AI** area shows counts from this Mac's logs, always marked ≈ because the plan also counts other devices:
+
+| Window | Meaning |
+|---|---|
+| 5-hour block | from the first message at or after the previous block's end, for 5 hours; an estimate with no reset or countdown |
+| Today | local midnight to now |
+| Last 7 days | the last 7 × 24 hours |
+
+Claude Code and Codex are counted as messages with input, output, cache-write and cache-read tokens (each kind separately, never one summed "tokens used"). Cursor is counted as requests that wrote code; its tokens are unavailable. When the codex command reports the vendor's own daily token count, it is shown with a **CLI** chip.
+
+## Live limits
+
+Each tool's exact plan limits come from its own source. Both switches are labelled **Live limits** on the tool's card and are off by default.
+
+### Claude Code: adds Sightglass as its status line
+
+Claude Code has no command that prints the plan's usage non-interactively. It does hand the 5-hour and 7-day windows (`rate_limits.five_hour` and `.seven_day`, for subscribers) to a status-line command after each response. Turning on **Claude Code live limits**:
+
+- adds this to `~/.claude/settings.json`: `"statusLine": {"type": "command", "command": "\"<path>/sightglass\" ai statusline"}`, where `<path>` is the `sightglass` command inside the app bundle (`Sightglass.app/Contents/Helpers/sightglass`);
+- from then on, after each response, Claude Code runs `sightglass ai statusline`, which keeps only those two windows in `~/Library/Application Support/Sightglass/claude-rate-limits.json` (owner-only permissions) and prints a short line such as `5h 38% · 7d 12%` in Claude Code's status line. Every other field of the payload is ignored.
+
+It never replaces a status line you already have: in that case the card shows **Status line in use** instead of the switch. Turning it off removes the `statusLine` entry only if it is Sightglass's own. If `~/.claude/settings.json` is not valid JSON, nothing is written and the problem is shown. Without the switch, Sightglass falls back to `cachedUsageUtilization` in `~/.claude.json` for windows still open.
+
+### Codex: asks the `codex` command every 5 minutes
+
+Turning on **Codex live limits** lets Sightglass run the installed `codex` as `codex app-server` and ask it `account/rateLimits/read` and `account/usage/read`. It runs at most every 5 minutes, only while the AI view is open, only when `codex` is installed, at background priority, with a 20-second timeout. **Codex makes the network request itself, with its own sign-in**; Sightglass sees only the answer and never logs it. On the command line the same read is `sightglass ai usage --codex-cli`.
+
+### Cursor
+
+Cursor has no command or local file that reports its limits, so there is no Live limits switch for it.
+
+## Provider status pages
+
+Off by default. Turning on **Provider status** in the AI panel or area reads the public Statuspage summary (`…/api/v2/summary.json`) of each known provider every 5 minutes:
+
+| Provider | Status page |
+|---|---|
+| Anthropic | https://status.claude.com |
+| OpenAI | https://status.openai.com |
+| Cursor | https://status.cursor.com |
+| GitHub (Copilot) | https://www.githubstatus.com |
+
+Each shows its overall indicator, open incidents and components not operational. **Notify on incidents** (on by default once provider status is on) posts a notification for a new incident; see [[Alerts and notifications]]. Switching provider status off stops the reads.
+
+On the command line no page is contacted unless named: `sightglass ai status --provider anthropic` (ids: `anthropic`, `openai`, `cursor`, `github`; repeatable).
+
+**Note on Settings.** Settings › Privacy › **Connections** lists **AI provider status pages** and **Coding-tool limits** with their own switches. At 629f15d those two rows are not yet connected to the switches above: the switches that take effect are **Provider status** and the **Live limits** switches in the AI views. See [[Privacy and permissions]].
+
+## Agents
+
+The AI views also list running coding-agent sessions (**Agents now** in the panel). Detection and the working or waiting estimate are described in [[Developer tools]].
+
+## Cost
+
+Measured on an M3 Pro, release build, 2026-11-29 ([module README](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassAI/README.md)):
+
+| Poll | Cost |
+|---|---|
+| Usage, first read (480 MB of transcripts touched in 7 days, 188 files of 2,165) | 1.1–1.3 s wall, once per launch of the view |
+| Usage, steady (every 60 s): Claude Code / Codex / Cursor | 4.8 ms / 1.5 ms / 0.5 ms median |
+| Model servers, steady, nothing installed (every 5 s) | 1.8 ms |
+| Provider status | nothing unless switched on; then one HTTPS GET per provider every 5 minutes |
+
+## Related pages
+
+- [AI panel](Panel-AI) and [[Command-line tool]]
+- [[Developer tools]] for agent sessions
+- [[Privacy and permissions]]
+- [[Settings reference]]

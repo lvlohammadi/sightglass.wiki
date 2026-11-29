@@ -1,0 +1,145 @@
+# Network
+
+How Sightglass measures network traffic per app and per site, the privacy settings for site history, connection quality probes, the speed test, the public address lookup, link details and VPN or tunnel detection. Nothing here sends anything off the Mac except the speed test (only when you run it), the quality probes to your router, and the public address lookup (off by default).
+
+In the app this is the **Network** area in the main window's **Work** group (⌘8) and the [Network panel](Panel-Network). On the command line it is `sightglass net` (see [[Command-line tool]]). The code is in [`Sources/SightglassNetwork`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassNetwork).
+
+## When it reads
+
+The Network panel and area read only while one of them is open. While open they refresh every 2 seconds; link details and tunnel state are read every 15th refresh (about every 30 s), a quality round runs every 2nd refresh (about every 4 s), and the Today, Week and Month totals are recomputed every 5th refresh. When the last network view closes, reading stops.
+
+## Per-app and per-site traffic
+
+### How it is measured
+
+Two sources are combined:
+
+| Source | What it gives | Covers |
+|---|---|---|
+| Interface counters (the interface MIB) | bytes in and out per interface, including packet headers | all traffic on the Mac |
+| The kernel's network statistics (the private `NetworkStatistics` framework, read in-process without root) | payload bytes per connection (flow), with the process at each end | TCP and UDP flows of processes run by **your user** |
+
+Each flow is charged to its process and then to that process's owner (an app with its helpers, an agent session, a container runtime, a model server), using the same owner table as the rest of Sightglass. A flow that opens and closes between two polls is still counted once, with its final counters.
+
+What the flow source does not cover: other users' and root's processes; flows carried by Network.framework's own user-space stack; QUIC as a separate kind. The difference between the interface counters and the attributed flows is shown as **not attributed** in the **Interfaces** card (and as the unattributed remainder in `sightglass net`), never hidden.
+
+### Sites
+
+A site is the remote address of a flow. The statistics interface gives no host names to an unprivileged process, and Sightglass never uses reverse DNS or looks names up to label traffic. A site is shown by name only when the name is known on this Mac: an entry in `/etc/hosts`, or a name Sightglass itself resolved to that exact address (the DNS test host or the quality target). Otherwise the address is shown, with a role where one is known: "(router)", "(DNS server)", "(this Mac)", "(tunnel server)" (an estimate), or "(stand-in address from the tunnel app)". Site names never leave the Mac.
+
+**Group by domain** (Sites view) groups host names under their registrable domain ("www.example.co.uk" → "example.co.uk"), using a built-in list of public suffixes; the group label is marked ≈.
+
+### Views and ranges
+
+The traffic explorer has three views, **Apps**, **Sites** and **Connections**, and four ranges, **Live**, **Today**, **Week** and **Month**. Opening an app row shows its sites; opening a site row shows the apps that used it. The default scope is external traffic: everything except loopback. With a tunnel up, tunnelled bytes are counted on the tunnel and again, wrapped, on the physical interface (charged to the tunnel app there). The **Usage** card gives Today, Week and Month per physical interface, from the interface counters.
+
+Per-app and per-site totals are kept in memory by the running app (one-minute buckets for the last day, hourly buckets before that, up to 40 days). They count only the time a network view was open, and they are not written to the history file, so they start again when the app restarts. Whole-Mac network in and out are recorded in history with the other vitals; see [[History and Rewind]].
+
+### Privacy settings
+
+The privacy controls are at the bottom of the **Network** area:
+
+| Control | Choices | Default in the app | Effect |
+|---|---|---|---|
+| **Site history** | **Off**, **24 h**, **7 days**, **30 days** | 24 h | How long per-site detail is kept. Off: sites are shown live but never kept. Older site detail becomes "not recorded"; totals stay. |
+| **Clear sites** | button | | Forgets all per-site detail now; totals stay |
+| **Exclude** / **Include** (on each app row in the Apps view) | per app | nothing excluded | An excluded app's bytes are still counted, under one "Excluded apps" row with no sites, so the totals still add up |
+
+The area shows how many apps are excluded. At 629f15d neither the site history choice nor the excluded apps are saved: they return to 24 h and no exclusions when the app restarts.
+
+## Quality
+
+Quality is latency, jitter and loss over ICMP echo probes, sent through an unprivileged datagram socket (no root needed) with a 2-second timeout per probe.
+
+| Probe | In the app | On the command line |
+|---|---|---|
+| Router | probed every round while a network view is open | on by default; `--no-router` turns it off |
+| Public target | not available in the app at 629f15d | only with `--target <host>` (an address or a name you give); none otherwise |
+| DNS lookup time | off until you enter a **DNS test host** in the Network area | `--dns <host>` |
+
+The defaults in the quality module ([`Quality.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassNetwork/Quality/Quality.swift)) are: every probe off, one round every 5 seconds when on, and **paused while Low Power Mode is on** ("Paused while Low Power Mode is on"). The app keeps the pause; the last 720 rounds are kept. `sightglass net quality` runs 10 rounds one second apart by default (`--rounds`, `--every`).
+
+| Figure | Meaning |
+|---|---|
+| Latency | median round trip |
+| Jitter | mean absolute difference between consecutive round trips (RFC 3550, without smoothing) |
+| Loss | share of probes with no reply |
+| DNS | median lookup time of the DNS test host |
+
+A rating is given beside the numbers: **poor** at 5% loss or more, a median over 150 ms or jitter over 50 ms; **fair** at any loss, a median over 60 ms or jitter over 20 ms; **good** otherwise; **down** when nothing came back. A drop is two consecutive lost probes to the public target; whether the router still answered during it tells a local problem from one past the router. Drops need a public target, so at 629f15d they are only reported by `sightglass net quality --target <host>`.
+
+When the route to the public target goes through a tunnel, the report says so: the tunnel app may answer locally, so the figure is not internet latency.
+
+The DNS test host field notes "Lookups go to the DNS servers while Sightglass is open".
+
+## Speed test
+
+The speed test runs the system's own `networkQuality` tool (`/usr/bin/networkQuality -c`). It loads the connection for about 15 seconds and sends real traffic to Apple's servers, so it **runs only when you ask**: **Run test** on the Speed card, or `sightglass net speedtest`. Nothing schedules it.
+
+It reports download and upload throughput, responsiveness (round trips per minute under load), idle round-trip time, the interface and the server. When the tool reports a proxy in the path, or the loopback interface, a note says the numbers include the proxy. The app keeps the last 10 results while it runs; the card shows the link rate beside them. `sightglass net speedtest --interface <name>` binds the test to one interface.
+
+## Public address lookup
+
+Off by default. Your public address is only known to a service outside the Mac, so Sightglass asks one only after you switch on **Public address lookup** in the **Public address** card and pick a service under **Lookup**:
+
+| Choice | URL called |
+|---|---|
+| ipinfo.io | `https://ipinfo.io/json` |
+| ipapi.co | `https://ipapi.co/json/` |
+| ifconfig.co | `https://ifconfig.co/json` |
+| **Custom URL** | the http or https URL you type; it must answer a GET with JSON |
+
+Only the chosen URL is called: when you choose it, and again while the Network area is open if the last answer is older than 10 minutes. The request uses no cache and stores no cookies. The card shows the address, place and operator as the service reports them, all marked ≈. The choice is remembered across launches.
+
+Settings › Privacy › **Connections** also lists **Public address lookup**. At 629f15d that row is not yet connected to this switch; the switch in the Network area is the one that takes effect. See [[Privacy and permissions]].
+
+## Link details
+
+The **Link** card reads local configuration only; nothing goes on the network.
+
+| Row | Source |
+|---|---|
+| Network | the Wi-Fi network name; **needs Location permission** (see below) |
+| Signal | RSSI in dBm, with the noise floor |
+| Channel | channel, band (2.4, 5 or 6 GHz) and width |
+| Security | the Wi-Fi security type |
+| Ethernet interfaces | link speed as the driver reports it |
+| Link rate | Wi-Fi: CoreWLAN's transmit rate; otherwise the driver's rate |
+| Address | the primary interface's addresses |
+| Router | the primary IPv4 service's router |
+| DNS | the resolvers ordinary lookups go to |
+| Tunnel | see below |
+
+macOS hands the Wi-Fi network name only to apps with Location access. Sightglass asks for it at the moment of need (in the Network panel), and Settings › Privacy › **Permissions** has a **Wi-Fi network name** row that shows its state ("macOS shows the network name only to apps with Location access. Your location is not read."). Without it the name is a dash with the reason "The network name needs Location permission".
+
+## Tunnel and VPN detection
+
+Every Mac has several idle `utun` interfaces, so Sightglass never decides from interface names alone. It reads:
+
+- the routing table, asking where a spread of internet addresses would be sent, to tell a full tunnel (every tested destination goes through it) from a split tunnel (only some networks);
+- the VPN services configured in System Settings and their status (connected, connecting, and so on);
+- up, point-to-point interfaces and the primary interface;
+- which of your processes holds each tunnel's control socket (the tunnel app); other users' processes cannot be read.
+
+The result is labelled an estimate, with the reason in plain words. With a full tunnel active, the Sites view notes "≈ Sites via <name>", because apps' sites become stand-in addresses or the tunnel server; the tunnel app's busiest remote address is labelled as the tunnel server.
+
+## Command line
+
+| Command | What it does |
+|---|---|
+| `sightglass net` | link, tunnel, rate per interface, top apps and the unattributed remainder |
+| `sightglass net apps` | by app, with each app's sites |
+| `sightglass net sites` | by site, with the apps that used it (`--group-domains` groups by registrable domain, marked ≈) |
+| `sightglass net connections` | one row per connection (flow) |
+| `sightglass net quality` | latency, jitter and loss to the router and a target you name; DNS lookup time |
+| `sightglass net speedtest` | runs `networkQuality` now (about 15 s; loads the connection) |
+| `sightglass net verify` | checks the module against `netstat`, `nettop`, `ping` and the system configuration |
+
+Options and examples are on [[Command-line tool]].
+
+## Related pages
+
+- [Network panel](Panel-Network)
+- [[Privacy and permissions]]
+- [[Accuracy]]
+- [[Settings reference]]
