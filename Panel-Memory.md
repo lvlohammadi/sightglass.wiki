@@ -42,11 +42,12 @@ Titled by the range ("Last two minutes", "Last hour", "Last 6 hours", "Last 24 h
 
 ## Holding memory
 
-The owner list, with **Apps | Processes** and **All ›** (opens Memory in the main window).
+The owner list, with a **footprint** unit hint, **Apps | Processes** and **All ›** (opens Memory in the main window). The hint's tooltip says each row is the app's physical footprint, as Activity Monitor's Memory column: its own memory plus its compressed pages. Memory two apps share is counted in both, so the rows can add up past memory in use. The hint is left out when the header has no room.
 
 - **Apps**: up to five rows (four in Compact density), each with the owner's memory, a share bar and a one-minute trend. A chip shows growth when an owner has grown or shrunk by at least 100 MB over the last ten minutes (marks are taken once a minute; nothing shows before two minutes); the tooltip says "Change over the last N minutes". Clicking a row opens it to its processes.
 - "N more apps" totals the owners left out, with a track showing their share of memory used.
 - A remainder row, **Kernel and other accounts**: "Memory in use that no row above holds: the kernel, wired memory and processes Sightglass cannot read without elevated access."
+- When the remainder cannot be worked out and the owners' footprints add up to more than memory in use, the remainder row is replaced by **Counted in more than one app**, showing the overlap as a negative figure ("−1.2 GB", for example). Its tooltip: rows minus this overlap equal memory in use.
 - **Processes** shows single processes; on a pinned moment or a selected stretch it shows the recorded per-process history.
 
 ## Figures

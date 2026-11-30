@@ -15,6 +15,8 @@ The Network panel and area read in full only while one of them is open. While op
 
 While history recording is on and no network view is open, the app still reads the traffic counters and flows every 10 seconds, so that per-app traffic can be recorded (see below). It sends nothing: no probe, lookup or test runs for this.
 
+Separately, a low-rate quality recorder probes for history all the time; see [Quality, recorded](#quality-recorded) below.
+
 ## Per-app and per-site traffic
 
 ### How it is measured
@@ -47,6 +49,10 @@ Per-app and per-site totals are kept in memory by the running app (one-minute bu
 
 Whole-Mac network in and out are recorded in history with the other vitals; see [[History and Rewind]].
 
+**Per-app network on owners.** Each owner's received plus sent rate is put on the engine's owner with the same key (`OwnerNetwork`), so the Apps area's Network column, the owner tables and the Lens show it beside CPU, memory and energy. An owner with no flows in a current sample used none (0, measured). With no current sample (the network feed reads only while a view shows network) the figure is a dash that says why. The Apps area keeps the feed running while it is visible.
+
+**Usage card.** The Today, Week and Month totals in the panel and area show Week only once recording reaches before today, and Month only once it reaches before this week. The per-interface split is shown only when more than one interface carried traffic.
+
 ### Privacy settings
 
 The privacy controls are at the bottom of the **Network** area:
@@ -65,7 +71,7 @@ Quality is latency, jitter and loss over ICMP echo probes, sent through an unpri
 
 | Probe | In the app | On the command line |
 |---|---|---|
-| Router | probed every round while a network view is open | on by default; `--no-router` turns it off |
+| Router | probed every round while a network view is open, and by the history recorder at its own low rate | on by default; `--no-router` turns it off |
 | Public target | off until you enter a **Public target** (an address or a name) in the Network area; then probed every round beside the router. Remembered across launches (`network.qualityTarget.v1`) | only with `--target <host>`; none otherwise |
 | DNS lookup time | off until you enter a **DNS test host** in the Network area | `--dns <host>` |
 
@@ -83,6 +89,14 @@ A rating is given beside the numbers: **poor** at 5% loss or more, a median over
 When the route to the public target goes through a tunnel, the report says so: the tunnel app may answer locally, so the figure is not internet latency. In the app the **Quality** card then shows the target's figure as an estimate, with the hint "Routed through a tunnel: the tunnel app may answer itself".
 
 With a public target set, the Quality card shows an **Internet** row (median round trip and loss); without one the Network area shows "Off" with "Set a public target in the Network window". Under the two fields the area notes "Probes go out of this Mac every few seconds while Sightglass is open".
+
+## Quality, recorded
+
+Besides the probes that run while a network view is open, a recorder started with history recording at launch probes all the time at a low rate: one round every 60 s in Efficient, 30 s in Balanced and 15 s in Detailed, paused in Low Power Mode ([`QualityRecorder.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Features/Quality/QualityRecorder.swift)). It runs only the probes you allowed: the router (local) always, the public target and the DNS host only when set in the Network area.
+
+Each round is written to history as `quality.router` and `quality.internet` (round trips in microseconds) and `quality.loss` (0 or 1 per round to the public target, so a bucket's average is the loss fraction). A probe with no reply is a loss, never a 0 ms latency. Each drop, once it ends, becomes a marker on the Timeline ("Internet dropped for … · router answered" or "router did not answer").
+
+The **Poor internet quality** finding (`poor-internet`) fires after 10 minutes or more in which loss to your public target is 5% or more or its round trip is 150 ms or more. Without a public target there is nothing for it to read. See [[Insights and Why]].
 
 ## Speed test
 

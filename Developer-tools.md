@@ -47,7 +47,7 @@ For each repository found, every worktree listed by `git worktree list` is shown
 | Derived | Xcode DerivedData folders whose workspace is in this worktree, kept apart from Size |
 | Procs | Processes whose working directory is inside the worktree |
 
-The detail view adds the processes, the ports they listen on, and containers tied to the worktree. A container is tied either by its Compose working directory (measured) or because it bind-mounts a folder from the worktree (shown as "≈ mounts a folder", an estimate).
+The detail view adds the processes, drawn as a tree with each child under its parent, the ports they listen on, and containers tied to the worktree. It also measures, when it opens, where the worktree's space goes: **Git data** (or "Kept in the main worktree" for a linked worktree), each dependency folder inside it, and **Everything else** (an estimate). DerivedData stays listed separately, since it lives outside the worktree. A container is tied either by its Compose working directory (measured) or because it bind-mounts a folder from the worktree (shown as "≈ mounts a folder", an estimate).
 
 ### Actions
 
@@ -58,7 +58,9 @@ The detail view adds the processes, the ports they listen on, and containers tie
 | **Finder** / **Reveal in Finder** | Reveals the folder | None |
 | **Remove worktree…** | Runs `git worktree remove <path>` | Yes; marked **Cannot be undone** |
 
-**Remove worktree…** is disabled, with the reason shown, when the worktree is the main worktree ("The main worktree holds the repository"), when its changes have not been read yet, when it has uncommitted changes, when something (a process or an agent session) is running in it, or when it is locked. The confirmation lists `git worktree remove <path>` and "Branch <name> is kept". The command is never forced: if git refuses, its message is shown.
+**Remove worktree…** is disabled, with the reason shown, when the worktree is the main worktree ("The main worktree holds the repository"), when its changes have not been read yet, when it has uncommitted changes, when something (a process or an agent session) is running in it, or when it is locked. The confirmation lists `git worktree remove <path>` and "Branch <name> is kept". This command is not forced: if git refuses, its message is shown.
+
+**Removing a worktree with uncommitted changes.** When uncommitted changes are the only thing blocking removal (not the main worktree, not locked, the change count read and above zero, nothing running in it), the detail also offers **Remove with uncommitted changes…**. It asks twice. The first card lists `git worktree remove --force <path>`, "Its uncommitted changes are deleted with it" and "Branch <name> is kept", with **Continue…**. A second, separate card follows: "Delete 3 changed files for good?", saying they cannot be recovered, with **Delete 3 changed files and remove**.
 
 ## Coding-agent sessions
 
@@ -75,7 +77,7 @@ A session is a running coding agent and every process it started. Which processe
 
 For each session Sightglass shows the process count, CPU (share of one core), memory (physical footprint), energy (watts, from per-process energy counters), uptime, CPU time and the worktree it runs in.
 
-**Working or waiting** is always an estimate (≈):
+**Working or waiting** is always inferred. The state chip reads "working" or "waiting" without ≈, because it is a status, not a figure; its tooltip says it is inferred:
 
 - For Claude Code, Sightglass reads the status Claude Code writes to `~/.claude/sessions/<pid>.json` ("busy", "waiting" or "idle"). Only `pid`, `procStart`, `status` and the update time are read, and the file is used only if its recorded start time matches the process (so a reused pid is not mistaken).
 - Otherwise, a session whose processes used 5% of one core or more over the sampling window counts as working; below that, waiting.
@@ -104,7 +106,20 @@ A link to a socket already found (such as `/var/run/docker.sock`) counts once, u
 
 For each runtime: its version and virtual machine size, and its own cost on the Mac (CPU, memory, energy and process count of the runtime's processes). For each container: state, CPU %, memory usage and limit, network and block I/O, process count, restarts, health, ports and Compose project. Statistics are computed the way `docker stats` computes them. Containers are grouped by Compose project in the **Developer** area.
 
+The detail of a running container lists **Processes inside** (pid, command and time), from the API's `GET /containers/{id}/top`. Its memory row is named **VM memory** when the container has no memory limit of its own.
+
 **Runtime disk** reads each Docker-compatible runtime's disk use (the API's `/system/df`), with what is **Reclaimable**. It is slow on the runtime's side, so it is read on demand.
+
+Each row of the runtime disk table (images, stopped containers, volumes, build cache) has a **Clean…** button. It needs the `docker` command line; without it the button says so. The confirmation shows the runtime's own prune command against that runtime's socket, "The runtime decides what is unused; its output is shown as it runs", and "Frees up to …":
+
+| Row | Command |
+|---|---|
+| Images | `docker -H unix://<socket> image prune --all --force` |
+| Stopped containers | `docker -H unix://<socket> container prune --force` |
+| Volumes | `docker -H unix://<socket> volume prune --force` |
+| Build cache | `docker -H unix://<socket> builder prune --force` |
+
+After you confirm, the command's output is shown line by line in the area. Apple `container` is not offered, and demo or preview data never runs anything. Sightglass never prunes through the API.
 
 ### Actions
 
@@ -117,6 +132,10 @@ For each runtime: its version and virtual machine size, and its own cost on the 
 | **Open Logs in Terminal** | opens Terminal running `docker -H unix://<socket> logs --tail 200 --follow <id>` (Apple: `container logs --follow -n 200 <id>`) | None |
 
 The confirmation shows the exact API request or command and the runtime it goes to.
+
+## Kubernetes
+
+When `kubectl` is installed, the Developer area shows the current context. Only a cluster whose API server is on this Mac is queried (namespaces, pods with state, ready count and restarts, and CPU and memory when the metrics API answers); a remote context is named and not queried. Without `kubectl` the section does not appear. It has been checked against fixtures only, not a live cluster. See [[Kubernetes]].
 
 ## Listening ports
 
@@ -181,7 +200,7 @@ Requirements are set in [docs/PRD.md §18 item 14](https://github.com/lvlohammad
 
 **How it works in the app.** Tick caches or dependency folders, press **Clean selected (<size>)…**, and a confirmation lists each exact command or each path, any item skipped with its reason, and the expected space freed. Nothing runs until you confirm, and right before running every guard is checked again. The command line (`sightglass caches`) only prints the commands; it never runs them.
 
-**Shared caches are cleaned only through the tool's own command.** These are the commands offered at df6fc92:
+**Shared caches are cleaned only through the tool's own command.** These are the commands offered at b109a19:
 
 | Cache | Command | Effect (as shown) |
 |---|---|---|

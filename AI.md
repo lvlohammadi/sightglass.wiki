@@ -1,6 +1,6 @@
 # AI
 
-What Sightglass shows about AI work on the Mac: local model servers and the models they hold, coding-tool usage and plan limits for Claude Code, Codex and Cursor, provider status pages, and an on-demand speed test for local models. Everything is read from this Mac unless you switch on one of the outbound reads described below; all of them are off by default.
+What Sightglass shows about AI work on the Mac: local model servers and the models they hold, coding-tool usage and plan limits for Claude Code, Codex and Cursor, token counts for OpenCode, provider status pages, and an on-demand speed test for local models. Everything is read from this Mac unless you switch on one of the outbound reads described below; all of them are off by default.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-ai-dark.jpg">
@@ -58,6 +58,8 @@ Under **Local models**: each model, whether it is loaded, the memory it holds, a
 | Server CPU and energy | the engine's per-process counters (CPU energy only; macOS charges no GPU energy to processes) |
 | System GPU | whole-GPU utilisation, shown as a correlation, not per server |
 
+**Speed and context while serving.** For an OpenAI-compatible server that lists one model, Sightglass also reads its `/metrics` page when that page is on: llama.cpp (started with `--metrics`) and vLLM publish one. From it come the generation speed (llama.cpp `llamacpp:predicted_tokens_seconds`; for vLLM, the rate of `vllm:generation_tokens_total` across two reads) and the share of the context (KV cache) in use. The model's row shows them with its context length. Ollama and LM Studio report no live speed; for them it comes from **Test speed**. These paths are covered by fixtures written from the documented metric names and by mock servers; no llama.cpp or vLLM server was run against them.
+
 **Unload** appears for a loaded model on an Ollama server. It asks Ollama to keep the model for zero seconds (`POST /api/generate` with `keep_alive: 0`). Other servers have no unload request.
 
 ### Adding and removing endpoints
@@ -88,7 +90,7 @@ The panel shows tokens per second and time to first token; the command line also
 
 ## Coding-tool usage
 
-Sightglass reads usage for **Claude Code**, **Codex** and **Cursor** from their local files, **only after you allow it, per tool**. On each tool's card in the AI views it asks once: "Read *tool*'s usage files on this Mac to show its limits and token counts? Nothing is sent anywhere.", with **Not now** and **Allow**. Until you allow it, the card shows a dash ("Not read yet") and none of that tool's files are opened; Sightglass only checks whether the tool's folders or app exist. After **Not now** the card shows a dash and "Reading its files is off · Settings › Privacy". The answer can be changed in Settings › Privacy › **Coding tools** (**Read *tool*'s usage files**), and is stored under `ai.localFiles.<tool>.v1`. The Codex live-limits read and Claude Code's relayed limits are part of that tool's reading, so they also wait for the answer. `sightglass ai usage` reads the files when you run it.
+Sightglass reads usage for **Claude Code**, **Codex**, **Cursor** and **OpenCode**, **only after you allow it, per tool**. In the AI views, every installed tool not yet allowed sits in one compact card, **Read usage files · On this Mac only**, with a switch per tool; the tooltip reads "Each tool's own files show its limits and token counts. Nothing is sent anywhere." Until a tool's switch is on, none of its files are opened and it has no card of its own; Sightglass only checks whether the tool's folders or app exist. The answer can be changed in Settings › Privacy › **Coding tools** (**Read *tool*'s usage files**), and is stored under `ai.localFiles.<tool>.v1`. The Codex live-limits read and Claude Code's relayed limits are part of that tool's reading, so they also wait for the answer. `sightglass ai usage` reads the files when you run it.
 
 Reading is read-only: files are only opened for reading, and Cursor's SQLite databases are opened with `mode=ro`. Message content, code, file names and sign-in data are never read.
 
@@ -99,10 +101,15 @@ Reading is read-only: files are only opened for reading, and Cursor's SQLite dat
 | Codex | `$CODEX_HOME/sessions/**/*.jsonl` and `archived_sessions/*.jsonl` (`$CODEX_HOME` defaults to `~/.codex`) | `token_count` events: `info.total_token_usage`, `rate_limits` | `auth.json` |
 | Cursor | `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` | the one row `cursorAuth/stripeMembershipType` (the plan), by exact-key query | every other row, including the sign-in |
 | Cursor | `~/.cursor/ai-tracking/ai-code-tracking.db` | `ai_code_hashes`: distinct `requestId` per `model` by `createdAt` | code, file names |
+| OpenCode | no file: runs `opencode stats --standalone --days <n> --json` | steps, input, output (with reasoning), cache write and cache read, for today and the last 7 days, as OpenCode counts them | everything else |
+
+OpenCode is found on the `PATH` or in `~/.opencode/bin`. The command runs at most every 5 minutes. `--standalone` keeps it from starting OpenCode's background service and leaving it running. OpenCode uses the providers' own keys and has no plan limit, so its card shows a dash and **No plan limit**. Its counts are measured as OpenCode reports them.
 
 ### What is shown
 
-Under **Coding tools**, each installed tool's plan limits when a current figure exists: the share of each window used and the countdown to its reset. A source chip says where the figure came from: **Live** (Claude Code's status line), **CLI** (the codex command), **Local files**, or **Estimate**. A limit older than 15 minutes, or from a read that failed, is shown as stale with when it was last true; a window that has ended is never shown. A tool with no current limit shows a dash and the reason, never "no limit". Cursor has no local source for its limit, so it always shows **Limit not reported locally**.
+Under **Coding tools**, each installed tool's plan limits when a current figure exists: the share of each window used and the countdown to its reset. A source chip says where the figure came from: **Live** (Claude Code's status line), **CLI** (the codex command), **Local files**, or **Estimate**. A limit older than 15 minutes, or from a read that failed, is shown as stale with when it was last true; a window that has ended is never shown. A tool with no current limit shows a dash and the reason, never "no limit". Cursor has no local source for its limit, so it always shows **Limit not reported locally**. OpenCode shows **No plan limit**.
+
+There is no adapter for Gemini CLI, GitHub Copilot CLI, Aider or Zed's agent.
 
 The **Tokens** section in the **AI** area shows counts from this Mac's logs, always marked ≈ because the plan also counts other devices:
 
@@ -148,13 +155,13 @@ Off by default. Turning on **Provider status** in the AI panel or area (or **AI 
 
 Each shows its overall indicator, open incidents and components not operational. **Notify on incidents** (on by default once provider status is on) posts a notification for a new incident; see [[Alerts and notifications]]. Switching provider status off stops the reads.
 
-On the command line no page is contacted unless named: `sightglass ai status --provider anthropic` (ids: `anthropic`, `openai`, `cursor`, `github`; repeatable).
+On the command line no page is contacted unless named and allowed: `sightglass ai status --provider anthropic --online` (ids: `anthropic`, `openai`, `cursor`, `github`). Without `--online` no status page is read; with it, the host contacted is printed.
 
 **One switch per connection.** Settings › Privacy › **Connections** lists **AI provider status pages** and **Codex live limits**. Each is the same stored value as the switch in the AI views (`ai.providerStatus.on.v1`, `ai.codexCLI.on.v1`), so changing either place changes both. See [[Privacy and permissions]].
 
 ## In the menu bar
 
-The **AI** menu bar item (off by default) shows the **AI usage** figure: the used share of the coding-tool limit nearest to running out (`AI 81%`, amber from 75%, red from 90%), when one is known, was read in the last 15 minutes and has not reset; else the number of running coding agents (`AI 2`); else the glyph alone. It takes the limit from the AI views' latest read: the menu bar does not start the AI module, since that would probe model servers every 5 seconds. See [[Menu bar]].
+The **AI** menu bar item (off by default) shows the **AI usage** figure: the used share of the coding-tool limit nearest to running out (`AI 81%`, amber from 75%, red from 90%), when one is known, was read in the last 15 minutes and has not reset; else the number of running coding agents (`AI 2`); else the glyph alone. While an enabled provider's status page reports an incident or degraded service, the item adds "!" in the warning tone (red at 90% or more stays red), and VoiceOver adds ", AI provider incident". The Overview panel's AI row shows an **Incident** chip at the same time. No connection is added for this: the badge uses the statuses the AI views already hold, and provider status stays off by default. It takes the limit from the AI views' latest read: the menu bar does not start the AI module, since that would probe model servers every 5 seconds. See [[Menu bar]].
 
 ## Agents
 

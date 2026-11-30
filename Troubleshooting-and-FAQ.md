@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-Problems people meet with Sightglass 0.1.0-beta.2 and `main` at df6fc92, what causes them and what to do. At the end: where to find diagnostic information, how to reset settings, and how to report a bug.
+Problems people meet with Sightglass 0.1.0-beta.2 and `main` at b109a19, what causes them and what to do. At the end: where to find diagnostic information, how to reset settings, and how to report a bug.
 
 ## The menu bar item does not appear
 

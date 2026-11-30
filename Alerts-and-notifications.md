@@ -1,6 +1,6 @@
 # Alerts and notifications
 
-Sightglass posts three kinds of notification: alert rules you set (a figure above or below a threshold for a while), critical findings from Insights, and provider incidents from the AI panel's provider status. This page covers the alert rules and how to edit them, replaying them over recorded history (in the app and with `sightglass alerts`), each kind of notification, and the Notifications permission. As of commit df6fc92 on `main` (after v0.1.0-beta.2).
+Sightglass posts four kinds of notification: alert rules you set (a figure above or below a threshold for a while), critical findings from Insights, provider incidents from the AI panel's provider status, and app updates found by Packages › Updates. This page covers the alert rules and how to edit them, replaying them over recorded history (in the app and with `sightglass alerts`), each kind of notification, and the Notifications permission. As of commit b109a19 on `main`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-alerts-dark.jpg">
@@ -108,6 +108,7 @@ The easiest way to write a rules file is to start from the `rule` objects that `
 | Alert rule | Checked once a minute (10 s after each minute ends, so samples still being written are in); one notification per firing | the rule's name | the firing's numbers, for example "level … · highest … · held for …" | the rule's switch |
 | Critical finding | Checked every 5 minutes; once per finding (a finding keeps its identity while its episode continues, and posted ones are remembered across launches) | "*Rule*: *subject*", for example "Memory pressure: This Mac" | the finding's sentence | **Notify for critical findings** in Insights (on by default), or that rule's switch there |
 | Provider incident | While **Provider status** is on in the AI panel, status pages are read every 5 minutes; once per incident (the last 500 are remembered across launches) | "*Provider*: *incident*" | its status and impact | **Notify on incidents** under **Provider status** (on by default), or turning **Provider status** off |
+| App updates | After an automatic check of Packages › Updates (at most every six hours, with a source switched on); one notification for the updates not announced before | "*n* app updates available" | up to three app names | **Notify me when updates are found** in Packages › Updates (off by default); see [[Updates]] |
 
 - Only three rules can produce a critical finding: **Memory pressure** at critical, **Thermal throttling** at critical, and **Disk filling** within a day ([[Insights and Why]]).
 - The alert and finding checks run in the background whether or not the window is open, as long as the app records history (it does unless started with `--no-history`). With no rule enabled the alert check reads nothing.
@@ -123,9 +124,13 @@ macOS asks once whether Sightglass may post notifications. Sightglass asks at th
 
 | State | Shown |
 |---|---|
-| Not asked | **Allow** |
+| Not asked | "Not asked yet" and **Allow…** |
 | Allowed | "Allowed" |
-| Refused (in the prompt or later in System Settings) | **Open System Settings**, which opens the Notifications pane |
-| Cannot be asked | the reason, for example "Needs the app bundle" (a build run outside the app bundle cannot post notifications) |
+| Refused (in the prompt or later in System Settings) | "Off in System Settings" and **Open System Settings**, which opens the Notifications pane |
+| Run outside an app bundle (a development build, which cannot post notifications) | "Not asked yet" with **Allow…** disabled |
+| Unknown to Sightglass | the reason, "Unknown notification state" |
+
+Under the state, one sentence says what it means, for example "Allow notifications so your alert rules and critical findings can tell you when something needs attention."
+
 
 Refused notifications are not queued: a firing while notifications are refused is not shown later. See [[Privacy and permissions]].

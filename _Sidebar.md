@@ -25,15 +25,21 @@
 
 **Areas in depth**
 - [[Developer tools]]
+- [[Kubernetes]]
 - [[Updates]]
 - [[AI]]
 - [[Network]]
+- [[Drive health]]
+- [[Bluetooth batteries]]
 
 **Settings and use**
 - [[Settings reference]]
+- [[Settings sync]]
 - [[Appearance and styles]]
 - [[Keyboard shortcuts]]
+- [[Shortcuts and Spotlight]]
 - [[Command-line tool]]
+- [[Metrics endpoint]]
 
 **Trust**
 - [[Accuracy]]
@@ -43,6 +49,7 @@
 
 **Project**
 - [[Building from source and contributing]]
+- [[Capture]]
 - [[Architecture overview]]
 - [[Release process]]
 - [[Changelog]]

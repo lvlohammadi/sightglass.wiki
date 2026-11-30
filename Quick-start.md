@@ -45,13 +45,13 @@ The panels themselves are described on their own pages, for example [CPU and GPU
 
 ## 4. Pinning a panel
 
-Click the **pin** in a module panel's header ("Keep this panel open as a floating window"). The panel then:
+Click the **pin** in a panel's header ("Keep this panel open as a floating window"). The panel then:
 
 - stays open when you click elsewhere, and floats above other windows on every Space;
 - can be moved by dragging its background;
 - comes back where you left it the next time Sightglass starts.
 
-Click the pin again ("Unpin: close this floating panel when you click elsewhere") to make it an ordinary panel. Closing a pinned panel (Esc, or clicking its item) unpins it, and it is not reopened at the next launch. The **This Mac** panel has no pin button at df6fc92; module panels do.
+Click the pin again ("Unpin: close this floating panel when you click elsewhere") to make it an ordinary panel. Closing a pinned panel (Esc, or clicking its item) unpins it, and it is not reopened at the next launch. At b109a19 the **This Mac** panel has the same pin button as the module panels.
 
 ## 5. The main window
 

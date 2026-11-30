@@ -4,7 +4,7 @@ How a Sightglass release is prepared: the version and build number, what `script
 
 ## Version and build number
 
-The version has one home: `SightglassVersion.current` in [Sources/SightglassEngine/Version.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Version.swift) (`0.1.0-beta.2` at df6fc92). The app and `sightglass --version` report it. `scripts/version.sh` reads it:
+The version has one home: `SightglassVersion.current` in [Sources/SightglassEngine/Version.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Version.swift) (`0.1.0-beta.2` at b109a19). The app and `sightglass --version` report it. `scripts/version.sh` reads it:
 
 | Command | Prints | Used for |
 |---|---|---|

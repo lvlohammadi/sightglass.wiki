@@ -36,7 +36,7 @@ Section titles are drawn in capitals on screen; this page spells them as the sou
 
 One cell per core, performance cores first (in the CPU hue), then efficiency cores (in the memory hue), with a wider gap between the two clusters. Each cell fills from the bottom to that core's load. The title line carries the cluster averages, "P …% · E …%".
 
-Cluster frequency is read only while the CPU panel or the CPU view in the main window is on screen: the IOReport counter costs about nine times the rest of the fast sample, so the view asks the engine for it when it appears and releases it when it closes. The readings go to the core map (its frequency line under each cluster) and to the **Cluster frequency** row in the facts. The cluster averages' tooltip still reads "Cluster frequency is not read yet; it needs a costlier counter that runs only while this panel is open." at df6fc92, which is out of date.
+Cluster frequency is read only while the CPU panel or the CPU view in the main window is on screen: the IOReport counter costs about nine times the rest of the fast sample, so the view asks the engine for it when it appears and releases it when it closes. The readings go to the core map (its frequency line under each cluster) and to the **Cluster frequency** row in the facts. At b109a19 the cluster averages' tooltip reads "Average load of the performance and efficiency cores. The line under each cluster is its frequency, read from IOReport while this panel is open."
 
 ## Facts
 
@@ -48,12 +48,13 @@ A key–value card:
 | Processes · threads | All processes, and threads of your own processes (tooltip: "Threads are counted for your own processes; other users' processes need the optional helper."). A dash until the second process sample. |
 | Temperature · thermal state | The CPU temperature and macOS's thermal state (nominal, fair, serious, critical). |
 | Cluster frequency | "P 3.84 · E 2.66 GHz": the average running frequency of the performance and efficiency clusters, two decimals; a dash ("Not read yet") until the first reading. Read only while this view is open (tooltip says so). |
-| CPU power | Always a dash: "This Mac does not report CPU power to apps on macOS 27". |
 | Uptime | Time since boot. |
 
 ## Using the CPU
 
-The owner list, titled **Using the CPU**, with an **Apps | Processes** switch and **All ›** (opens the CPU view in the main window).
+The owner list, titled **Using the CPU**, with a unit hint, an **Apps | Processes** switch and **All ›** (opens the CPU view in the main window).
+
+The unit hint is a small capsule in the section header: **% of 1 core** or **% of the Mac**. Clicking it switches between the two; it is the same choice as Settings › General › Figures › **CPU per app**. Its tooltip says that rows in shares of one core can add up past 100%, while the headline is a share of the whole Mac. When the header has no room (a wider figure face, a narrow panel), the hint is left out so the title does not wrap.
 
 - **Apps**: up to five rows (four in Compact density). Each row is an owner (an app with its helpers, a coding agent, a container runtime, macOS services) with its CPU figure, a share bar and, on Live, a one-minute trend. Clicking a row opens it in place to its busiest processes.
 - Under the rows, "N more apps" carries the owners the list leaves out, and **Kernel and other accounts** carries the rest: CPU used by processes Sightglass cannot read without elevated access (WindowServer, Spotlight, the kernel). It is the measured total minus every listed owner, not a guess. Its thin track shows its share of the machine's total.
@@ -79,12 +80,15 @@ A small card: an arc gauge of GPU use with its last-hour peak tick, "GPU", the u
 | Processes · threads | Counts at the last process sweep; threads only for your own processes. | `proc_listallpids`, `proc_pid_rusage` (`SystemProcessSource`) |
 | Temperature | °C, mean of every performance-core and efficiency-core sensor, whole degree. Estimate (≈) on chips other than M3 Pro, whose sensor keys were not checked on hardware. | SMC `Tp*`, `Te*` keys (`SystemThermalSource`) |
 | Thermal state | nominal, fair, serious, critical. | `ProcessInfo.thermalState` |
-| CPU power | Always unavailable (—). | IOReport's CPU energy channels are frozen on macOS 27 ([capabilities](https://github.com/lvlohammadi/sightglass/blob/main/docs/capabilities.md)). |
 | Uptime | Time since boot. | `kern.boottime` |
 | Owner CPU | % of one core (or of all cores, by setting); one decimal below 100%, whole from 100%. Measured between two process sweeps: every 2 s while a view is open. | `proc_pid_rusage` user + system time, converted with `mach_timebase_info`. |
 | Kernel and other accounts | Machine total minus the listed rows; always an estimate; unavailable when the rows exceed the total. About 30% of processes (root and other accounts) cannot be read without the [[Optional helper]]. | Calculated by the engine's attribution. |
 | GPU use | % of the GPU, whole percent, for the whole machine. The window is from the previous read of the counter by any process to this one, so another monitor reading it shortens the window. | IOAccelerator `PerformanceStatistics`, "Device Utilization %" (`SystemGPUSource`) |
 | GPU memory | Binary units (1 GB = 2³⁰ bytes). | IOAccelerator `PerformanceStatistics`, "In use system memory". |
+
+There is no CPU power row: IOReport's CPU energy channels are frozen on macOS 27 ([capabilities](https://github.com/lvlohammadi/sightglass/blob/main/docs/capabilities.md)), so the row was dropped rather than shown as a permanent dash.
+
+**Chips other than M3 Pro.** Only the M3 Pro is a verified chip (`ChipVerification.verifiedChips`). On any other chip every reading from a private source is shown as an estimate (≈), never as measured: SMC temperatures, fans and system power, IOReport cluster frequency and GPU power, and the GPU driver's use and memory. Public counters (CPU ticks, memory statistics, interface and disk counters, per-process usage) stay measured.
 
 Definitions of every number are in [docs/ARCHITECTURE.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/ARCHITECTURE.md#definitions-of-every-number) and in code in `FigureDefinition.all`. See also [[Accuracy]].
 

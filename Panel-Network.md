@@ -9,17 +9,11 @@ The Network panel shows how fast data is moving now, the quality of the link to 
 
 ## Layout
 
-The Network panel has no optional sections: it cannot be rearranged in Settings. From top to bottom:
+From top to bottom:
 
 1. **Header**: "Network", the primary interface's name as a subtitle (or "Offline"), the pin and "Open Network in the main window".
-2. **Rates**: ↓ download and ↑ upload, now.
-3. **Graph**: download above a centre line, upload below it.
-4. **Quality** and **Speed** cards side by side.
-5. **Who is using it**: the Apps | Sites list.
-6. **Usage**: totals for today, this week and this month.
-7. **Facts card**: Interface, Signal, Channel, Router, DNS, Tunnel, Public IP.
-8. **Interfaces**: up to five interfaces carrying traffic.
-9. **Footer**: the range control and the "Sightglass itself" own-cost line.
+2. Sections, in this order by default: **Graph** (the ↓ and ↑ rates now, then download above a centre line and upload below it), **Quality and speed** (the Quality and Speed cards side by side), **Apps and processes** (titled "Who is using it": the Apps | Sites list), **Usage** (totals for today, this week and this month), **Facts** (Interface, Signal, Channel, Router, DNS, Tunnel, Public IP), **Interfaces** (up to five interfaces carrying traffic). Each can be hidden or moved in Settings › Menu bar › Module panels ([[Customising the panel]]).
+3. **Footer**: the range control and the "Sightglass itself" own-cost line.
 
 ## Rates and graph
 
@@ -32,11 +26,15 @@ The Network panel has no optional sections: it cannot be rearranged in Settings.
 The probe runs only while the panel is open; before its first round the card says "Probe runs while open", then "Probing".
 
 - A rating chip: **Good**, **Fair**, **Poor** or **Down**.
-- **Latency** (median round trip), **Jitter**, **Loss** and **DNS**.
+- **Latency** (median round trip), **Jitter**, **Loss** and **DNS**, two by two.
 - A small line of recent round trips (the last 60).
 - "No drops today" or "N drops today". A drop starts at the first of two consecutive lost probes to a public target and ends at the next reply. The tooltip names the router the latency probes go to.
 
 When a public target is set in the Network window, an **Internet** row shows its median round trip and loss (an estimate, with the hint "Routed through a tunnel: the tunnel app may answer itself", when the route goes through a tunnel). Without a target the row is not shown and no drops can be counted.
+
+With no connection, or with Wi-Fi off, the card names the reason instead of "Probe runs while open", and **Run test** in the Speed card is disabled.
+
+These probe rounds belong to the panel. Separately, a recorder probes once a minute in Efficient mode (every 30 s in Balanced, 15 s in Detailed) for recorded history; see [[Network]] and [[History and Rewind]].
 
 **DNS** is "Off" until you set a DNS test host in the Network window, because a lookup sends a query to your DNS servers.
 
@@ -49,7 +47,7 @@ When a public target is set in the Network window, an **Internet** row shows its
 
 ## Who is using it
 
-The list has an **Apps | Sites** switch. Each row shows the current download rate, the total today and a share bar (its share of today's total). Clicking a row opens the other dimension: an app's sites, or a site's apps (up to five each).
+The list has an **Apps | Sites** switch. Each row has the app's icon (from its bundle; a symbol only when there is none), a share bar (its share of today's total), and beside the bar the bar's own measure, the total today, with the download rate now under it. Clicking a row opens the other dimension: an app's sites, or a site's apps (up to five each).
 
 - Totals cover external traffic today; the live rate comes from the current window.
 - A name with ≈ is derived: a group of addresses under one domain, or an inferred role.
@@ -60,7 +58,7 @@ Host names come only from sources on this Mac: names Sightglass itself resolved 
 
 ## Usage
 
-Totals for **Today**, **Week** and **Month**, with the two largest interfaces. They are counted only while Sightglass is running; with nothing counted the card says "Counted while Sightglass is open". The tooltip on each line gives when recording started.
+Totals for **Today**, **Week** and **Month**. Week is shown only once recording started before today, and Month only once it started before this week and differs from Week. The two largest interfaces are named only when more than one interface carried traffic. They are counted only while Sightglass is running; with nothing counted the card says "Counted while Sightglass is open". The tooltip on each line gives when recording started.
 
 ## Facts card
 

@@ -1,6 +1,6 @@
 # Customising the panel
 
-The combined item's panel is a list of blocks you choose, size and arrange. The module panels (CPU, Memory, Disk, Power and heat) let you hide and reorder their sections. Any panel except the combined one can be pinned as a floating window. This page covers all three.
+The combined item's panel is a list of blocks you choose, size and arrange. The module panels let you hide and reorder their sections. Any panel, the combined one included, can be pinned as a floating window. This page covers all three.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-layout-edit-dark.jpg">
@@ -37,6 +37,7 @@ Click **Edit this panel** in the panel's header (the slider icon beside "Open th
 | Facts | "Facts" under each module | — | one size |
 | Current finding | General | — | one size |
 | Internet quality | General | — | one size |
+| Device batteries | General | — | one size |
 | Temperature, power, battery, disk | General | — | one size |
 | Sightglass itself | General | — | one size |
 
@@ -55,6 +56,7 @@ Only the blocks in the layout exist as views, so a block you remove reads nothin
 | Graph on 6 h, 24 h or 7 d | Loads its series from the recorded history. |
 | Owner list showing processes | The engine's per-process list. |
 | Apps by Network, Network facts, Internet quality | The network probe and per-app traffic feed. |
+| Device batteries | The Bluetooth battery read, once a minute ([[Bluetooth batteries]]). |
 | Developer facts | The Developer store (worktrees, agents, containers). |
 | AI facts | The AI store (coding tools, model servers). |
 | Current finding | The insights report. |
@@ -67,16 +69,19 @@ Settings › Menu bar › **Panel** holds the same editor beside a live preview 
 
 ## Module panel sections
 
-Settings › Menu bar › **Module panels** lists the CPU, Memory, Disk and Power and heat panels. Each section has a checkbox (shown or hidden) and up and down arrows to move it. The panel's headline figure is not a section and always shows.
+Settings › Menu bar › **Module panels** lists every module panel. Each section has a checkbox (shown or hidden) and up and down arrows to move it. The panel's headline figure is not a section and always shows.
 
 | Panel | Sections, default order |
 |---|---|
 | CPU | Graph, Cores, Facts, Apps and processes, GPU |
 | Memory | Graph, Facts, Apps and processes |
-| Disk | Volumes, Activity, Apps and processes |
-| Power and heat | Battery, Graph, Temperatures, Apps and processes |
+| Disk | Volumes, Activity, Apps and processes, Drive health |
+| Power and heat | Battery, Graph, Temperatures, Apps and processes, Device batteries (hidden by default) |
+| Network | Graph, Quality and speed, Apps and processes, Usage, Facts, Interfaces |
+| Developer | Agents, Worktrees, Containers, Listening ports |
+| AI | Coding tools, Local models, Model servers, Agents, Provider status |
 
-The Network, Developer and AI panels have fixed layouts. A section added in a later version appears, shown, at the end of its list.
+Device batteries is the only section that starts hidden. A section added in a later version appears at the end of its list, shown unless it is one that starts hidden. In the Developer panel, the Reclaim space and app-update rows, the Agents and containers graph and Recent work are not sections and always show.
 
 **Reset panels to default** resets the module panels' sections **and** the combined panel's layout.
 
@@ -84,7 +89,7 @@ Hiding a section removes its views from the panel. The CPU panel is over its own
 
 ## Pinning a panel
 
-Every module panel has a pin button in its header ("Keep this panel open as a floating window"). The combined panel has no pin button.
+Every panel, the combined **This Mac** panel included, has a pin button in its header ("Keep this panel open as a floating window").
 
 | Behaviour | Unpinned (default) | Pinned |
 |---|---|---|

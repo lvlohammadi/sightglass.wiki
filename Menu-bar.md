@@ -131,6 +131,8 @@ A cell is marked as needing a look (amber) or critical (red) when:
 | Agents | a session waits for you | — |
 | AI usage | a limit is 75% used or more | a limit is 90% used or more |
 
+While an enabled AI provider's status page reports an incident or degraded service, the AI usage cell adds "!" in the warning tone; a cell already red stays red. VoiceOver adds ", AI provider incident". Provider status is off by default, and the mark uses only the statuses the AI views already hold ([[AI]]).
+
 The Agents and AI usage figures come from the developer store (and, for AI usage, the AI store's latest read), not from the system snapshot. While a cell shows either, the developer store is kept reading; the AI store is not started by the menu bar (it would probe model servers every 5 seconds), so AI usage shows a limit only after the AI panel or area has read one. Until the stores have read once, the cell shows a dash.
 
 ## The right-click menu

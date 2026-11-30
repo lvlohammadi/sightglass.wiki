@@ -1,6 +1,6 @@
 # Installation
 
-How to install Sightglass with Homebrew, from a release zip or from source, how to update, and how to remove the app and every file it keeps. Everything here is true of `main` at df6fc92 and the v0.1.0-beta.2 pre-release.
+How to install Sightglass with Homebrew, from a release zip or from source, how to update, and how to remove the app and every file it keeps. Everything here is true of `main` at b109a19 and the v0.1.0-beta.2 pre-release.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/hero-dark.jpg">
@@ -136,7 +136,7 @@ The app works the same either way. Two build steps depend on tools that only Xco
 | App icon | `actool` compiles `Packaging/AppIcon.icon` into `Assets.car` (the layered icon with light, dark and tinted appearances) and `AppIcon.icns` | `Packaging/flatten-icon.swift` draws a flat `AppIcon.icns` of the light appearance |
 | String Catalog | `xcstringstool` compiles `Localizable.xcstrings` into `<lang>.lproj` folders in the bundle | Not compiled; the English text in the code is shown |
 
-At df6fc92 the String Catalog contains English only, so the text you see is the same in both cases.
+At b109a19 the String Catalog contains English only, so the text you see is the same in both cases.
 
 ## Updating
 
@@ -184,9 +184,11 @@ Your settings and recorded history are kept across updates: they live outside th
    | Single-instance lock | `~/Library/Application Support/Sightglass/instance.lock` (a copy with another bundle identifier uses `instance-<identifier>.lock`) |
    | Per-app and per-site network traffic totals (written while history recording is on) | `~/Library/Application Support/Sightglass/network-traffic.json` |
    | Claude Code limits relayed by the status line (only if Live limits was on) | `~/Library/Application Support/Sightglass/claude-rate-limits.json` |
+   | The sample the app hands to `sightglass vitals` and `top` (written only when the command asks) | `~/Library/Application Support/Sightglass/live-snapshot-<bundle identifier>.json` |
+   | Folder sizes saved by `sightglass deps`, `caches` and `toolchains` (unless `--cache-file` names another file) | `~/Library/Application Support/Sightglass/scan-cache.json` |
    | Every setting, window position, pinned panel, first-run flag and last update check | The defaults domain `io.github.lvlohammadi.sightglass` (`defaults delete` removes it) |
 
-   Files you saved yourself (settings exports, shared PNG or JSON, Timeline exports) stay wherever you saved them.
+   Files you saved yourself (settings exports, shared PNG or JSON, Timeline exports) stay wherever you saved them. If you turned on settings sync, `Sightglass Settings.plist` stays in the folder you chose; delete it there ([[Settings sync]]).
 5. **Homebrew**: `brew uninstall sightglass`, then remove the link in Applications if you made one (`rm /Applications/Sightglass.app`).
 
 macOS keeps its own record of the permissions you gave (Location, Notifications); those are listed and changed in System Settings, not in Sightglass's files.

@@ -1,6 +1,6 @@
 # Main window
 
-The main window is the larger view of Sightglass: a sidebar of areas and the selected area beside it. It is secondary to the menu bar; every system area in it is also reachable from a panel. This page covers how to open it, the sidebar, and what each area and detail view shows, as of commit df6fc92 on `main` (after v0.1.0-beta.2).
+The main window is the larger view of Sightglass: a sidebar of areas and the selected area beside it. It is secondary to the menu bar; every system area in it is also reachable from a panel. This page covers how to open it, the sidebar, and what each area and detail view shows, as of commit b109a19 on `main` (after v0.1.0-beta.2).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-overview-dark.jpg">
@@ -32,13 +32,24 @@ Own cost of the open window (Overview on screen): 4.79% of one core and 62 MB fo
 | **Work** | Developer, Packages, AI, Network | ⌘5, ⌘6, ⌘7, ⌘8 |
 | (bottom) | Alerts | ⌘9 |
 
-Below the areas are **Settings** (⌘,) and a recording card. The card shows **Sampling** with a pulsing dot, or **Paused**, and the app's own cost now: "Own cost *n*% CPU · *size*".
+Above the areas is a **Search** field marked ⌘K. It looks like a field and opens the same search as ⌘K, where typing happens. Below the areas are **Settings** (⌘,) and a recording card. The card shows **Sampling** with a pulsing dot, or **Paused**, and the app's own cost now: "Own cost *n*% CPU · *size*".
 
-CPU, Memory, Disk and Power and heat are areas too, but they are not in the sidebar: they open from the Overview cards, from a panel's window button, or from search. Every area is available; none is marked "Later" at df6fc92.
+CPU, Memory, Disk and Power and heat are areas too, but they are not in the sidebar: they open from the Overview cards, from a panel's window button, or from search. Every area is available; at b109a19 there is no "Later" chip in the code.
 
-### Title bar
+### Toolbar
 
-The title bar shows "Overview ›" before the area's name (except on the Overview), a chip with the Mac's model, chip and memory, and a button that pauses or resumes sampling (**Pause recording** / **Resume recording**, the same as the menu bar item's right-click menu). While paused nothing is sampled, so nothing is recorded to history for that stretch; it shows as a gap.
+From left to right:
+
+- **Back** and **Forward** (⌘[ and ⌘]) move through the areas you visited in this window, up to 50 back. Choosing a new area clears Forward.
+- On the CPU, Memory, Disk, Power and heat and Network views, a breadcrumb: "Overview" as a link ("Back to Overview"), then "›" and the area's name. Other areas show only their name.
+- On the Disk and Power and heat views, the range control (Live, 1 h, 6 h, 24 h, 7 d), which their graphs follow.
+- Amber chips for what is out of the ordinary: **Recording paused** and **On battery**.
+- A chip with the Mac's model, chip and memory.
+- A button that pauses or resumes sampling (**Pause recording** / **Resume recording**, the same as the menu bar item's right-click menu). While paused nothing is sampled, so nothing is recorded to history for that stretch; it shows as a gap.
+
+### Keyboard and focus
+
+Sidebar rows, the sidebar search field, Apps table rows, Insights finding cards and Alerts rules join the Tab order. A focused one draws a 2 pt ring in the accent colour, and Return or Space does what a click does. See [[Keyboard shortcuts]].
 
 ⌘K inside the window opens search, whatever has focus. When a newer release exists and update checks are on, a banner appears at the top of the content.
 
@@ -57,11 +68,15 @@ Total, User, System and Idle; load averages (1, 5, 15 min); processes and thread
 
 ### Memory
 
-The Memory panel at full height, and beside it the memory findings (**Possible leak**, **Memory pressure**, **Swap growth**, at most three open ones) and **Holding memory**: the top 14 owners by footprint with Memory, CPU and Energy. See [Memory panel](Panel-Memory).
+The Memory panel at full height, and under it **Pressure, last hour**: memory in use over the last hour with soft bands behind it where recorded pressure was warning (amber) or critical (red). Beside them: the memory findings (**Possible leak**, **Memory pressure**, **Swap growth**, at most three open ones); **Holding memory**, the top 14 owners by footprint with Memory, CPU and Energy; and **What would free memory**, each way with its estimated size marked ≈ (stop an idle container runtime or model server, quit one of the largest apps, and cached files macOS frees on its own). Its tooltip says these are estimates: memory shared between apps is counted in each, and macOS decides what it reclaims. See [Memory panel](Panel-Memory).
 
-### Disk, and Power and heat
+### Disk
 
-These areas show the Disk panel and the Power and heat panel inside the window. See [Disk panel](Panel-Disk) and [Power and heat panel](Panel-Power-and-heat).
+Follows the toolbar's range. **Reading and writing**: read and write rates now, with a graph of recorded reads and writes over the range. **Volumes**: a table with each volume's free space of its capacity, used and purgeable space, and a **Startup** chip, in Finder's decimal units. Beside them, the disk findings and **Who reads and writes**: the top 12 owners with Disk, CPU and Memory. See [Disk panel](Panel-Disk).
+
+### Power and heat
+
+Follows the toolbar's range. Two graph cards, **System power** and **CPU temperature**, each with its figure now. **Battery** (charge, power source, time remaining or to full, health, cycles, adapter; "This Mac has no battery." otherwise) and **Heat** (thermal state, fans). **Who uses the energy**: the top 12 owners with Energy, CPU and Memory, with the remainder, followed by the battery-cost entry. See [Power and heat panel](Panel-Power-and-heat).
 
 ## Timeline
 
@@ -81,7 +96,7 @@ The open Timeline reloads every 10 seconds or every step, whichever is longer.
 
 The owner table with live figures, an **Apps** | **Processes** switch, a filter field, and an inspector.
 
-- **Apps**: one row per owner with CPU, Memory, Energy, Disk, Network and GPU; click a column header (Owner, CPU, Memory, Energy, Disk) to sort. Per-app GPU is a dash: it is not available on this Mac; the total is the GPU's own figure.
+- **Apps**: one row per owner with CPU, Memory, Energy, Disk, Network and GPU. Network is the owner's received plus sent rate from the per-app traffic feed, which runs while this view is visible; an owner with no flows used none. The owner column keeps at least 150 pt; when the table and inspector do not both fit side by side, the inspector moves below the table. Click a column header (Owner, CPU, Memory, Energy, Disk) to sort. Per-app GPU is a dash: it is not available on this Mac; the total is the GPU's own figure.
 - **Processes**: one row per process with its owner, CPU, Memory and Energy, measured over a 2-second window. Processes of other users are not readable without elevated access (see [[Optional helper]]).
 - **Inspector** for the selected owner: four small graphs of the last hour, one value per minute (CPU, Memory, Energy, Disk writes), from recorded history; marks such as "2.1× its usual memory" when history supports them (see [[Insights and Why]]); its processes; what it belongs to; and **Quit *name*…** for an app, which asks for confirmation and then asks the app to quit as the Dock does (unsaved work prompts as usual).
 

@@ -18,7 +18,7 @@ The decision is made in one place, `PerformancePolicy.plan(mode:power:demand:)` 
 
 ### What each mode reads, and how often
 
-Intervals in seconds, as in the code at df6fc92:
+Intervals in seconds, as in the code at b109a19:
 
 | Feed | Efficient | Balanced | Detailed | While a panel or the window shows it |
 |---|---|---|---|---|

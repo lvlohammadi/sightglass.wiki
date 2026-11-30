@@ -9,15 +9,19 @@ The Developer panel lists the coding agents running now, your Git worktrees, con
 
 ## Layout
 
-The Developer panel has no optional sections: it cannot be rearranged in Settings. From top to bottom:
+From top to bottom:
 
-1. **Header**: "Developer" and a subtitle "N agents · N worktrees · N containers" (running containers only; a dash until the first scan returns, so an unknown count is never shown as zero). A chip "stale since …" appears when no update has come for 10 seconds. On the right: the pin and "Open Developer in the main window".
+1. **Header**: "Developer" and a subtitle "N agents · N worktrees · N containers" (running containers only; a dash until the first scan returns, so an unknown count is never shown as zero). On the right: the pin and "Open Developer in the main window".
 2. **Search**: filters every list below by name, branch, path, image, port or process.
 3. A **confirmation card** when an action is waiting for your answer, and an error chip when the last action failed.
-4. **Agents**, **Worktrees**, **Containers**, **Listening ports**: each shown only when it has something. "Reading worktrees, agents and containers…" while the first scan runs; "No agents, worktrees or containers." when all are empty.
+4. **Agents**, **Worktrees**, **Containers**, **Listening ports**: each shown only when it has something. This order is the default; each can be hidden or moved in Settings › Menu bar › Module panels ([[Customising the panel]]). "No agents, worktrees or containers." when all are empty.
+   - While the first scan runs, three static placeholder rows stand in (nothing animates); their tooltip reads "Reading worktrees, agents and containers…".
+   - When the read failed, the reason is shown with a **Retry** button.
+   - When no update has come for 10 seconds, "Not updated since …" is shown in amber with **Retry**, and the lists below are dimmed.
 5. **Reclaim space**: a row that opens the Packages area, with what the container runtimes could free.
-6. **Agents and containers**: a small CPU graph from recorded history, with its own range (1 h, 6 h, 24 h, 7 d).
-7. **Recent work**: the last two finished work units as receipts ([Receipts, Share and Export](Receipts-Share-and-Export)).
+6. **N app updates**: a row that opens Packages, shown only when app updates were found ([[Updates]]); "some running" when one of those apps is running.
+7. **Agents and containers**: a small CPU graph from recorded history, with its own range (1 h, 6 h, 24 h, 7 d).
+8. **Recent work**: the last two finished work units as receipts ([Receipts, Share and Export](Receipts-Share-and-Export)).
 
 The Developer panel has no range control and no own-cost line in its footer.
 
@@ -25,7 +29,7 @@ The Developer panel has no range control and no own-cost line in its footer.
 
 One line per coding-agent session: the tool (Claude Code, Codex, Gemini CLI, Cursor Agent, Aider), the folder it runs in, a state chip, its CPU and its memory.
 
-- The state chip is always an estimate: "≈ working" or "≈ waiting for you". It is shown only when the state is known. For Claude Code it comes from Claude Code's own session files (busy or idle); otherwise from CPU: above 5% of one core over the window counts as working.
+- The state chip reads "working" or "waiting". It is a status, not a figure, so it carries no ≈; its tooltip says it is inferred from the session and its CPU. It is shown only when the state is known. For Claude Code it comes from Claude Code's own session files (busy or idle); otherwise from CPU: above 5% of one core over the window counts as working.
 - CPU and memory are the totals of the session's root process and every process it started.
 
 ## Worktrees
@@ -65,7 +69,7 @@ Every action goes through one confirmation card that lists exactly what will run
 |---|---|---|
 | Agent CPU | Share of one core over the process window, one decimal below 100%. | `proc_pid_rusage` of the session's processes; agents are recognised by the engine's `OwnerClassifier`, the same table the owner lists use. |
 | Agent memory | Physical footprint of all the session's processes, binary units. | `ri_phys_footprint` |
-| Agent state | ≈ working or ≈ waiting for you; always an estimate. | Claude Code: `~/.claude/sessions/<pid>.json`; others: CPU above 5% of one core. |
+| Agent state | working or waiting; always inferred. | Claude Code: `~/.claude/sessions/<pid>.json`; others: CPU above 5% of one core. |
 | Worktree size | Space the folder takes on disk, counted as `du` counts it (allocated blocks, each hard-linked file once), binary units; a dash with the reason when not measured. | `SightglassDeveloper` `DiskUsage`. |
 | Changed, ahead, behind, merged | Counts from Git. | `git` run by the worktree scanner. |
 | Container memory / limit | Bytes, binary units; a dash with the reason when the runtime gives no figures. | Docker-compatible: the engine API's stats; Apple: `container stats`. |

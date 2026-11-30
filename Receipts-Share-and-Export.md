@@ -1,6 +1,6 @@
 # Receipts, Share and Export
 
-Four ways to take figures out of Sightglass: receipts (what a piece of work, a worktree or some owners cost over a span, beside the span before), Share (an image or JSON of a stretch or a receipt), the Timeline's export of a selected stretch as JSON or CSV, and the export and import of settings. Nothing here uploads anything: every file is written only where you choose. As of commit df6fc92 on `main` (after v0.1.0-beta.2).
+Four ways to take figures out of Sightglass: receipts (what a piece of work, a worktree or some owners cost over a span, beside the span before), Share (an image or JSON of a stretch or a receipt), the Timeline's export of a selected stretch as JSON or CSV, and the export and import of settings. Nothing here uploads anything: every file is written only where you choose. As of commit b109a19 on `main`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-receipt-dark.jpg">
@@ -50,7 +50,9 @@ sightglass receipt (--worktree <path> | --owner <name or key> ...) [--last 1h | 
 | `--json` | Machine-readable: exact sums (core-nanoseconds, nanojoules, bytes), the amount possibly in "other" for each, the previous span's figures, peak memory |
 | `--db` | Read another history file |
 
-The text output is a table of Duration, Core time, Peak memory, Energy, Transferred and Written, with columns **THIS SPAN** and **SPAN BEFORE** (the span of the same length immediately before), then how much of the span was recorded. At df6fc92 that last line always ends "Per-app network is not reported on this macOS.", even when owner traffic was recorded; the Transferred row is the figure to read. For example:
+`--worktree` must name a folder that exists ("No folder at …"). A span in which nothing was recorded for the worktree or owners is an error ("Nothing was recorded for …"), not a receipt of zeros. Both exit with code 64.
+
+The text output is a table of Duration, Core time, Peak memory, Energy, Transferred and Written, with columns **THIS SPAN** and **SPAN BEFORE** (the span of the same length immediately before), then how much of the span was recorded. At b109a19 that last line always ends "Per-app network is not reported on this macOS.", even when owner traffic was recorded; the Transferred row is the figure to read. For example:
 
 ```
 sightglass receipt --worktree ~/Developer/project --last 2h
@@ -108,8 +110,10 @@ For a range from the command line, `sightglass history --json` gives a per-step 
 Settings › **General** › **Settings file** › **Move settings to another Mac**: **Export…** and **Import…**.
 
 - **Export…** writes every choice the app keeps in its defaults as a property list ("Sightglass Settings.plist"). This includes alert rules and Insights rule switches, which are kept in the same defaults.
-- What only means something on this Mac stays out, and an import never overwrites it: window frames, panel positions and pinned panels, permission answers, first-run state, the last update check.
+- What only means something on this Mac stays out, and an import never overwrites it: window frames, panel positions and pinned panels, permission answers, first-run state, the last update check, and the sync settings.
 - **Import…** reads such a file, writes its settings, and offers to restart ("Settings imported", "Sightglass restarts to use them.", **Restart** or **Later**), since the app reads its settings at launch. A file that is not a Sightglass export, or that a newer Sightglass wrote, is refused with that reason.
 - The history file is not part of the export.
+
+To keep the same file up to date in a folder your Macs share, use Settings › General › **Sync** instead; see [[Settings sync]].
 
 See [[Settings reference]].

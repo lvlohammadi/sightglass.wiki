@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-Every keyboard shortcut Sightglass defines, found by searching the code at df6fc92 for `keyboardShortcut`, `onKeyPress`, `keyEquivalent`, `cancelOperation` and the global hot-key registration. Only two are global (they work whichever app is in front); every other one works only in the Sightglass window, panel or menu that has focus.
+Every keyboard shortcut Sightglass defines, found by searching the code at b109a19 for `keyboardShortcut`, `onKeyPress`, `keyEquivalent`, `cancelOperation`, focus handling (`focusable`, `FocusState`) and the global hot-key registration. Only two are global (they work whichever app is in front); every other one works only in the Sightglass window, panel or menu that has focus.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-lens-dark.jpg">
@@ -53,8 +53,24 @@ If macOS refuses a stored combination at launch because another app registered i
 | ⌘7 | AI |
 | ⌘8 | Network |
 | ⌘9 | Alerts |
-| ⌘K | Search |
+| ⌘K | Search (the sidebar's **Search** field opens the same search) |
 | ⌘, | Settings |
+| ⌘[ | Back to the area visited before |
+| ⌘] | Forward again |
+
+Back and forward follow the areas you visited in this window. They are also the two arrow buttons at the left of the toolbar, and are dimmed when there is nowhere to go.
+
+### Keyboard focus
+
+The custom rows and cards below join the window's Tab order: the focused one has a 2 pt ring in the accent colour, and Return or Space does what a click does ([`Timeline/FocusRing.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Window/Areas/Timeline/FocusRing.swift)).
+
+| Focused item | Return or Space |
+|---|---|
+| An area in the sidebar | Opens that area |
+| The sidebar's **Search** field | Opens Search |
+| A row in the Apps area | Selects it (a process row selects its owner) |
+| A rule in the Alerts area | Opens it in the rule editor |
+| A finding in the Insights area | Opens the Timeline at the finding's stretch of history |
 
 ### Timeline area
 
@@ -80,7 +96,7 @@ When the Timeline graph has focus:
 | Esc | A graph with a stretch selected | Clear the selection |
 | Return | **This Mac** panel while editing its layout | **Done** (save the layout) |
 | Esc | **This Mac** panel while editing its layout | **Cancel** |
-| Esc | A confirmation card (Developer actions) | **Cancel** |
+| Esc | A confirmation card (Developer actions) | **Cancel**. The button that confirms has no shortcut, so neither Return nor Esc runs an action |
 
 ## The menu bar item's menu
 
@@ -107,6 +123,7 @@ Return presses the default button in:
 | First-run screen | **Start** |
 | A permission prompt beside a feature | **Allow** |
 | The update banner in the main window | **Open Release Page** |
+| The guide shown when every menu bar item is hidden | **Open Menu Bar Settings** |
 
 ## Rewind
 
@@ -119,4 +136,4 @@ While the Rewind control has keyboard focus (click it, or Tab to it; pressing it
 
 ## Related
 
-[[Quick start]] · [[Main window]] · [[Menu bar]] · [[History and Rewind]]
+[[Quick start]] · [[Main window]] · [[Menu bar]] · [[History and Rewind]] · [[Shortcuts and Spotlight]] (actions for the Shortcuts app, not key combinations)

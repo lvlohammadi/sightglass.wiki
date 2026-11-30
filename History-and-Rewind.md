@@ -1,6 +1,6 @@
 # History and Rewind
 
-Sightglass keeps two kinds of history: the last hour in memory, and up to a year on disk in a SQLite file it records while it runs. This page covers what is recorded, how long it is kept and how large the file may grow, how history appears in every panel and the Timeline, Rewind, per-process history, the `history` command and the History settings. Everything here is as of commit df6fc92 on `main` (after v0.1.0-beta.2).
+Sightglass keeps two kinds of history: the last hour in memory, and up to a year on disk in a SQLite file it records while it runs. This page covers what is recorded, how long it is kept and how large the file may grow, how history appears in every panel and the Timeline, Rewind, per-process history, the `history` command and the History settings. Everything here is as of commit b109a19 on `main` (after v0.1.0-beta.2).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-timeline-dark.jpg">
@@ -26,7 +26,8 @@ The recorder writes every snapshot the sampler publishes, in its own task at uti
 - **Per owner** (app, agent session, container runtime, model server): CPU time, energy, disk read, disk write and memory, from the engine's snapshots. Network bytes received and sent per owner are written separately, once a minute, from the network module's per-app traffic (your own processes' flows only; see [[Network]]).
 - **Per worktree**: CPU time, energy and memory, with processes outside any worktree as their own slice.
 - **Per process**: CPU time and memory for the busiest processes (see [Per-process history](#per-process-history)).
-- **Markers**: app launches, thermal-state changes, CPU spikes (a sample at 80% or more of all cores and at least 40 points above the average of the previous 60 samples; at most one a minute), wall-clock changes and alert firings ([[Alerts and notifications]]).
+- **Internet quality**: one probe round every 60 s in Efficient, 30 s in Balanced and 15 s in Detailed, paused in Low Power Mode. `quality.router` and `quality.internet` hold round trips in microseconds; `quality.loss` is 0 or 1 per round to the public target, so a bucket's average is the loss fraction. The router is always probed (it is local); the public target only when you set one in the Network area. See [[Network]].
+- **Markers**: internet drops (written once a drop ends, with its length and whether the router answered), app launches, thermal-state changes, CPU spikes (a sample at 80% or more of all cores and at least 40 points above the average of the previous 60 samples; at most one a minute), wall-clock changes and alert firings ([[Alerts and notifications]]).
 - **Gaps**: stretches with no samples, with the reason (asleep, paused, not running, sampling stalled, clock moved forward). Graphs leave a gap empty and never join across it.
 
 How finely a series is recorded depends on how often the engine reads it, which the performance mode decides ([[Performance modes and own cost]]):
@@ -102,11 +103,15 @@ While it plays it shows the clock time of the playhead and how far it is from th
 
 Rewind reads history a page (five minutes) at a time, never one query per frame, and its 10 Hz pacing task exists only while it plays, so a stopped Rewind costs nothing. Closing the panel or leaving the Timeline stops it.
 
+### Queries not yet shown in the app
+
+The history library has three queries that no view or command uses at b109a19: `ownerTimeline` (the top owners per step over any range, plus "other", the total, a lowest-to-highest band and the gaps), `summary(of:cores:owners:)` (average and peak cores, core-minutes, Wh and the leading owners over a stretch), and, in the network module, `TrafficHistory.periods` (use by app and by site for today, this week and this month). The Timeline's selected-stretch figures come from its own summary, not from these.
+
 ## Per-process history
 
 Besides owners, the recorder stores single processes: the engine lists the top 200 processes by CPU in each sweep, and the store keeps the busiest per interval by CPU and by memory. Processes are identified by pid and name, with the owner they were charged to. Totals over processes are the totals of the listed processes, not of the machine; owner figures are the machine-wide ones.
 
-Per-process history shows in the panels' recorded process lists (above), in `sightglass history` and in `sightglass top --processes` while the app is recording.
+Per-process history shows in the panels' recorded process lists (above) and in `sightglass history`. `sightglass top --processes` shows the current sample, not history.
 
 ## The `history` command
 
@@ -123,9 +128,9 @@ sightglass history [--last 1h | --from <ISO8601> --to <ISO8601>] [--step <s>] [-
 | `--json` | | Machine-readable output |
 | `--db` | the app's file | Read another history file |
 
-The text output gives, for the range: CPU (average, peak and when, core time), Memory (average, peak), Power (average, watt-hours), Network (in, out), Disk (read, written), CPU temperature (average, peak); **Owners by CPU time** with core time and share; **Processes by CPU time (the busiest are recorded)**; and **Not recorded:** with the first five gaps and their reasons. A dash means not recorded; a leading ≈ marks an estimate. Times are local in text and ISO 8601 UTC in JSON. The JSON adds a per-step export of the series and owners.
+The text output gives the database path (with `~` for your home folder) and, for the range: CPU (average, peak and when, core time), Memory (average, peak), Power (average, watt-hours), Network (in, out), Disk (read, written), CPU temperature (average, peak); **Owners by CPU time** with core time and share of the machine's core time, plus a row "Not attributed (other accounts, the kernel, exited processes)" for the rest, so the rows add up to the core time in the header; **Processes by CPU time (the busiest are recorded)**; and **Not recorded:** with the first five gaps and their reasons. A dash means not recorded; a leading ≈ marks an estimate. Times are local in text and ISO 8601 UTC in JSON. The JSON adds a per-step export of the series and owners.
 
-The command opens the file read-only and never samples. With no file it says "No recorded history at *path*. Sightglass records while it runs." `vitals` and `top` also read the app's file when it recorded within the last 15 seconds (pass `--sample` to sample instead). See [[Command-line tool]].
+The command opens the file read-only and never samples. With no file it says "No recorded history at *path*. Sightglass records while it runs." `vitals` and `top` do not read the history file: they ask the running app for the sample it shows, and sample on their own when it does not answer (or with `--sample`). See [[Command-line tool]].
 
 ## History settings
 

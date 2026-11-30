@@ -1,6 +1,6 @@
 # Insights and Why
 
-Insights are fixed rules run over recorded history ([[History and Rewind]]). Each finding names who or what it is about, gives the numbers, and points at the stretch of history behind them; "Why" answers four questions with a chain of measured facts. Nothing is sampled for either: they read what was recorded, plus the folder sizes the app's Developer and Packages views last measured (or that `--folder` asks the command to measure). This page lists every rule with its thresholds, the "normal for this Mac" baselines, the cause chains, where they appear in the app, and the `insights` and `why` commands, as of commit df6fc92 on `main` (after v0.1.0-beta.2). Source: [Sources/SightglassInsights](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassInsights).
+Insights are fixed rules run over recorded history ([[History and Rewind]]). Each finding names who or what it is about, gives the numbers, and points at the stretch of history behind them; "Why" answers four questions with a chain of measured facts. Nothing is sampled for either: they read what was recorded, plus the folder sizes the app's Developer and Packages views last measured (or that `--folder` asks the command to measure). This page lists every rule with its thresholds, the "normal for this Mac" baselines, the cause chains, where they appear in the app, and the `insights` and `why` commands, as of commit b109a19 on `main` (after v0.1.0-beta.2). Source: [Sources/SightglassInsights](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassInsights).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-insights-dark.jpg">
@@ -31,8 +31,9 @@ By default the rules look back over the last hour; three use their own windows. 
 | **Network traffic** | One owner moved 70% or more of the traffic of all owners, with at least 100 MB in all | info | lookback |
 | **Idle cost** | A container runtime or model server held 512 MB or more for the last 30 minutes while using at most 1% of one core (needs 90% of those 30 minutes recorded); or a worktree or dependency folder holds 1 GB or more on disk with no activity (see below) | info | last 30 minutes |
 | **Connection drops** | The Mac had no network connection for 30 seconds or more, one or more times | warning at 3 or more drops, else info | lookback |
+| **Poor internet quality** | For 10 minutes or more of one-minute steps, loss to your public target was 5% or more, or its round trip 150 ms or more. Read from the recorded probe rounds, so it needs a public target set in the Network area ([[Network]]) | warning when the stretch's average loss is 20% or more, else info | lookback |
 
-Notes at df6fc92:
+Notes at b109a19:
 
 - **Network traffic** reads the per-owner network bytes the app records once a minute while history recording is on ([[Network]]). They cover only your own processes' flows. For a stretch with none recorded, the rule says "No per-owner network traffic is recorded (this macOS does not report it without elevated access)."
 - **Idle cost** has a disk part: a worktree or dependency folder (`node_modules`, `.venv`, `target` …) of 1 GB or more with no activity. A worktree's activity is its processes and its last commit; a dependency folder's is the processes of the worktree it sits in and its own last use. In the app the sizes are the ones the Developer store and the Packages area last measured; on the command line, `sightglass insights --folder <path>` (repeatable) measures the worktrees and dependency folders under that folder first. A size that was not measured is left out, never counted as zero.

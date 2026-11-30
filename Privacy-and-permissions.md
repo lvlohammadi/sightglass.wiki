@@ -1,6 +1,6 @@
 # Privacy and permissions
 
-Every connection Sightglass can make to another machine, what turns each one on or off, the system permissions it may ask for and when, and what it keeps on disk. There is no telemetry, no analytics, no crash upload and no server run by the project.
+Every connection Sightglass can make to another machine, what turns each one on or off, the system permissions it may ask for and when, and what it keeps on disk, as of `main` at b109a19. There is no telemetry, no analytics, no crash upload and no server run by the project.
 
 ## Outbound connections
 
@@ -19,7 +19,9 @@ Every connection Sightglass can make to another machine, what turns each one on 
 | App updates: App Store | off | itunes.apple.com, with each App Store app's bundle identifier and your region only | as above | **App updates: App Store** |
 | App updates: apps' own feeds | off | each app's own update feed host (Sparkle), one request per app | as above | **App updates: apps' own feeds** |
 | App updates: macOS | off | Apple's software update servers, through `softwareupdate --list` | as above | **App updates: macOS** |
-| Local model servers | on | loopback only (`127.0.0.1`, `localhost`, `::1`) | while the AI views read them | endpoints can be added and removed; any non-loopback host is refused |
+| Local model servers | on | loopback only (`127.0.0.1`, `localhost`, `::1`), including the `/metrics` page of a llama.cpp or vLLM server | while the AI views read them | endpoints can be added and removed; any non-loopback host is refused |
+| Container runtimes | on | the runtime's local Unix socket (for example Docker's) | while a developer view reads them | none; nothing leaves the Mac |
+| Kubernetes | on when `kubectl` is installed and a context is set | only an API server on this Mac; a remote context is named and never queried | when the Developer area opens, then once a minute while it is open | none; see [[Kubernetes]] |
 
 Details:
 
@@ -29,6 +31,9 @@ Details:
 - **Claude Code live limits.** Turning it on adds Sightglass as the `statusLine` command in Claude Code's own settings file, `~/.claude/settings.json`; turning it off removes it. Claude Code then hands its plan's five-hour and seven-day windows to that command, which keeps only those two windows. Without the switch, limits come from each tool's own local files, once you have allowed Sightglass to read them (see [Coding-tool files](#coding-tool-files)).
 - **Codex live limits.** The `codex` command reports the plan's limits from Codex's own service; Sightglass does not contact that service itself.
 - **Router probe.** Unprivileged ICMP echo through a datagram socket, to tell a slow local link from a slow internet connection.
+- **App Store lookups.** Each request is `itunes.apple.com/lookup` with the app's bundle identifier, `entity=macSoftware` and the country from your region settings (`us` when none is set). The switch's own description says "bundle identifiers only"; the country is sent too. After the first 20 apps the requests are spaced out.
+- **Things that make no connection.** Settings sync writes a file to a folder you choose and sends nothing itself; any copying between Macs is done by your own sync service ([[Settings sync]]). Bluetooth device batteries are read from IOKit and `system_profiler` ([[Bluetooth batteries]]); drive health from the internal SSD's health log ([[Drive health]]). Shortcuts and Spotlight actions answer from the running app ([[Shortcuts and Spotlight]]).
+- **Metrics endpoint.** `sightglass serve --metrics --port <n>` listens on `127.0.0.1` only, and only while that command runs; the app never starts it ([[Metrics endpoint]]).
 - **Public quality target.** The same probe sent to an address or name you enter in the Network area, so a drop past the router can be seen. Off until you enter one; remembered across launches. The command-line tool probes a public target only when given `sightglass net quality --target <host>`.
 
 **The Privacy › Connections list.** Settings › Privacy › Connections, and the first-run screen, list eight switches with where each goes: **Check for updates** ("api.github.com, once a day"), **Public address lookup** ("the lookup service you choose"), **AI provider status pages** ("status.openai.com, status.claude.com, …"), **Codex live limits** ("Codex's server, through the codex command") and the four **App updates** sources: Homebrew, App Store, apps' own feeds and macOS. Each is the one stored value for that connection ([`OutboundConnections.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Shell/FirstRun/OutboundConnections.swift)); the feature reads it before each call, and the switches in the Network area, the AI panel and Settings › General change the same value. Only **Check for updates** is on by default.
@@ -43,12 +48,11 @@ Details:
 
 ## Coding-tool files
 
-The AI views read each coding tool's own files on this Mac (Claude Code, Codex, Cursor) for plan limits and token counts. Nothing from them is sent anywhere, but they are another program's files, so Sightglass asks first, per tool:
+The AI views read each coding tool's own data on this Mac (Claude Code, Codex, Cursor and OpenCode) for plan limits and token counts. For OpenCode this means running `opencode stats --json` with `--standalone`, so OpenCode's background service is not left running. Nothing from them is sent anywhere, but they are another program's files, so Sightglass asks first, per tool:
 
-- On each tool's card in the AI views, until you answer, the card shows a dash, "Not read yet", and the question "Read *tool*'s usage files on this Mac to show its limits and token counts? Nothing is sent anywhere." with **Not now** and **Allow**. Until you allow it, none of that tool's files are opened; Sightglass only checks whether the tool is installed.
-- After **Not now** the card shows a dash and "Reading its files is off · Settings › Privacy".
+- The AI views show one compact card, "Read usage files · On this Mac only", with a small switch for each tool found; the full sentence is in the tooltip. A tool gets its own card only after its switch is on. Until you allow it, none of that tool's files are opened; Sightglass only checks whether the tool is installed.
 - Settings › Privacy › **Coding tools** has a switch per tool, **Read *tool*'s usage files** ("On this Mac only; nothing is sent"), with the live-limit switches for Claude Code and Codex under it.
-- The answers are stored under `ai.localFiles.claudeCode.v1`, `ai.localFiles.codex.v1` and `ai.localFiles.cursor.v1`.
+- The answers are stored under `ai.localFiles.claude-code.v1`, `ai.localFiles.codex.v1`, `ai.localFiles.cursor.v1` and `ai.localFiles.opencode.v1`.
 - `sightglass ai usage` reads the files when you run it: running the command is the request.
 
 ## What never leaves the Mac
@@ -76,18 +80,24 @@ The app carries one entitlement, `com.apple.security.personal-information.locati
 
 Because the app is signed ad hoc, macOS may ask for permissions again after an update.
 
+No Bluetooth permission is asked: device batteries are read without IOBluetooth. Shortcuts and Spotlight actions need no entitlement. Reading drive health needs no elevated rights.
+
 The [[Optional helper]] is not a permission but an install: it runs only after you approve macOS's administrator prompt.
 
 ## What is stored on disk
 
 | What | Where | Notes |
 |---|---|---|
-| Settings | the app's defaults, domain `io.github.lvlohammadi.sightglass` | Settings › General › Settings file exports and imports them (window positions, permission answers, first-run state and the last update check stay out) |
+| Settings | the app's defaults, domain `io.github.lvlohammadi.sightglass` | Settings › General › Settings file exports and imports them (window positions, pinned panels, permission answers, first-run state, the last update check and the sync keys stay out) |
+| Synced settings | `Sightglass Settings.plist` in the folder you choose | Only with Settings › General › **Sync** on (off by default). The same contents as an export, plus a random identifier for this Mac (`sync.machine`, so a Mac never applies its own file) and when it was written. It holds every setting that is not per-Mac, including folder paths, the public quality target and the DNS test host, so it goes wherever your sync service copies that folder. See [[Settings sync]] |
+| Live sample for the CLI | `~/Library/Application Support/Sightglass/live-snapshot-io.github.lvlohammadi.sightglass.json` | Written only when `sightglass vitals` or `top` asks the running app for its sample; readable only by you; holds what `sightglass vitals --json` prints |
+| Size cache | `~/Library/Application Support/Sightglass/scan-cache.json` | Written by `sightglass deps`, `caches` and `toolchains` (or the file given with `--cache-file`): saved folder sizes, reused while a folder is unchanged |
 | History | `~/Library/Application Support/Sightglass/history.sqlite`, with its `-wal` and `-shm` files | Vitals and per-owner use. Settings › History › On disk: **Keep** 7, 30, 90 (default) or 365 days, and **Largest file** 50 MB to 1,000 MB (200 MB by default); changes apply at the next launch |
 | Network traffic | `~/Library/Application Support/Sightglass/network-traffic.json` | Per-app and per-site traffic totals, so they survive a restart. Saved every five minutes while history recording is on; site detail follows the **Site history** choice |
 | Single-instance lock | `~/Library/Application Support/Sightglass/instance.lock` | Held while the app runs |
 | Claude Code limits | `~/Library/Application Support/Sightglass/claude-rate-limits.json` | Only with Claude Code live limits on: the two limit windows and when they were written |
 | Claude Code's settings | `~/.claude/settings.json` (Claude Code's file) | Changed only when you turn Claude Code live limits on or off: the `statusLine` entry |
 | Helper files | see [[Optional helper]] | Only when you install it |
+| Fixture | the file you name | Only when you run `sightglass capture`; anonymised, see [[Capture]] |
 
-See also [[Network]], [[AI]], [[Alerts and notifications]], [[Settings reference]].
+See also [[Network]], [[AI]], [[Alerts and notifications]], [[Settings reference]], [[Settings sync]], [[Metrics endpoint]], [[Kubernetes]].
