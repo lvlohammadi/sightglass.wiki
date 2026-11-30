@@ -1,6 +1,6 @@
 # Installation
 
-How to install Sightglass with Homebrew, from a release zip or from source, how to update, and how to remove the app and every file it keeps. Everything here is true of release v1.0.1 and `main` at 5df2f6c.
+How to install Sightglass with Homebrew, from a release zip or from source, how to update, and how to remove the app and every file it keeps. Everything here is true of release v1.0.2 and `main` at fd226b7.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/hero-dark.jpg">
@@ -21,7 +21,7 @@ How to install Sightglass with Homebrew, from a release zip or from source, how 
 brew install lvlohammadi/tap/sightglass
 ```
 
-The formula is published in the tap [lvlohammadi/homebrew-tap](https://github.com/lvlohammadi/homebrew-tap). Its one source is [`Packaging/sightglass.rb`](https://github.com/lvlohammadi/sightglass/blob/main/Packaging/sightglass.rb) in the repository; the tap's `Formula/sightglass.rb` is an unchanged copy of it (see [[Release process]]). It downloads the tagged source of the current release (v1.0.1, build 479), builds it with `scripts/make-app.sh --disable-sandbox --no-launch` (about two minutes), installs `Sightglass.app` in its keg and links `sightglass` into Homebrew's `bin`. Homebrew 7 loads formulae from other taps only once they are trusted; installing by the full name, as above, trusts that one formula (`brew trust --formula lvlohammadi/tap/sightglass` does the same, `brew untrust` undoes it). After a plain `brew tap lvlohammadi/tap`, `brew install sightglass` is refused until the formula is trusted.
+The formula is published in the tap [lvlohammadi/homebrew-tap](https://github.com/lvlohammadi/homebrew-tap). Its one source is [`Packaging/sightglass.rb`](https://github.com/lvlohammadi/sightglass/blob/main/Packaging/sightglass.rb) in the repository; the tap's `Formula/sightglass.rb` is an unchanged copy of it (see [[Release process]]). It downloads the tagged source of the current release (v1.0.2, build 489), builds it with `scripts/make-app.sh --disable-sandbox --no-launch` (about two minutes), installs `Sightglass.app` in its keg and links `sightglass` into Homebrew's `bin`. Homebrew 7 loads formulae from other taps only once they are trusted; installing by the full name, as above, trusts that one formula (`brew trust --formula lvlohammadi/tap/sightglass` does the same, `brew untrust` undoes it). After a plain `brew tap lvlohammadi/tap`, `brew install sightglass` is refused until the formula is trusted.
 
 | What | Where |
 |---|---|
@@ -38,15 +38,15 @@ This is a symbolic link into Homebrew's Cellar, not a copy. Because it goes thro
 
 A copy built on your Mac carries no quarantine flag, so it opens without the approval described below. It is a formula, not a cask, for that reason: Sightglass is signed ad hoc and not notarised, and since Homebrew 5 a cask of the prebuilt zip would arrive quarantined.
 
-Verified on 2026-11-30 for v1.0.0 (the formula is now at v1.0.1, which was not re-run) from the public tap with Homebrew 7.0.13: `brew fetch --build-from-source`, `brew audit --strict --online` and `brew style` pass, and `brew install --dry-run` would install `sightglass 1.0.0`. The full install was last run for 0.1.0-beta.2 (2026-11-29: install, `brew test`, audit and style pass).
+Verified on 2026-11-30 for v1.0.0 (the formula is now at v1.0.2, which was not re-run) from the public tap with Homebrew 7.0.13: `brew fetch --build-from-source`, `brew audit --strict --online` and `brew style` pass, and `brew install --dry-run` would install `sightglass 1.0.0`. The full install was last run for 0.1.0-beta.2 (2026-11-29: install, `brew test`, audit and style pass).
 
 ## From a release zip
 
-Releases are on the [releases page](https://github.com/lvlohammadi/sightglass/releases). The current one is **v1.0.1** (2026-11-30, build 479, commit 832dd27), with two files:
+Releases are on the [releases page](https://github.com/lvlohammadi/sightglass/releases). The current one is **v1.0.2** (2026-11-30, build 489, commit 47e21a5), with two files:
 
 | File | What it is |
 |---|---|
-| `Sightglass-1.0.1.zip` | The app, `Sightglass.app`, zipped with `ditto` so its signature survives |
+| `Sightglass-1.0.2.zip` | The app, `Sightglass.app`, zipped with `ditto` so its signature survives |
 | `SHA256SUMS.txt` | The SHA-256 checksum of the zip |
 
 Releases no longer carry a `-dSYMs.zip` of debug symbols: it held the build machine's home path, so it was removed from both pre-releases.
@@ -54,8 +54,8 @@ Releases no longer carry a `-dSYMs.zip` of debug symbols: it held the build mach
 ### Fastest: with curl
 
 ```bash
-curl -fLO https://github.com/lvlohammadi/sightglass/releases/download/v1.0.1/Sightglass-1.0.1.zip
-ditto -x -k Sightglass-1.0.1.zip /Applications
+curl -fLO https://github.com/lvlohammadi/sightglass/releases/download/v1.0.2/Sightglass-1.0.2.zip
+ditto -x -k Sightglass-1.0.2.zip /Applications
 open /Applications/Sightglass.app
 ```
 
@@ -66,10 +66,10 @@ A file downloaded with `curl` carries no quarantine flag, so macOS opens the app
 In the folder where you saved the files:
 
 ```bash
-grep ' Sightglass-1.0.1.zip$' SHA256SUMS.txt | shasum -a 256 -c
+grep ' Sightglass-1.0.2.zip$' SHA256SUMS.txt | shasum -a 256 -c
 ```
 
-It prints `Sightglass-1.0.1.zip: OK` when the zip matches. You can also compare by eye: `shasum -a 256 Sightglass-1.0.1.zip` must print the value in `SHA256SUMS.txt`. For v1.0.1 the release notes give `00f559373cf042dd69cd7dc644359b8f96d268f47abe321f4f3fb73ca5cecaa0`.
+It prints `Sightglass-1.0.2.zip: OK` when the zip matches. You can also compare by eye: `shasum -a 256 Sightglass-1.0.2.zip` must print the value in `SHA256SUMS.txt`. For v1.0.2 the release notes give `d72be741e741abf4c0b1cf418249eced93393d0e5a9e77c33332ef054d060960`.
 
 ### Install and open it the first time
 
@@ -100,7 +100,7 @@ make app                       # build/Sightglass.app, signed and checked
 cp -R build/Sightglass.app /Applications/
 ```
 
-To build a specific release, run `git checkout v1.0.1` after `cd sightglass`.
+To build a specific release, run `git checkout v1.0.2` after `cd sightglass`.
 
 ### What `make app` does
 
@@ -136,7 +136,7 @@ The app works the same either way. Two build steps depend on tools that only Xco
 | App icon | `actool` compiles `Packaging/AppIcon.icon` into `Assets.car` (the layered icon with light, dark and tinted appearances) and `AppIcon.icns` | `Packaging/flatten-icon.swift` draws a flat `AppIcon.icns` of the light appearance |
 | String Catalog | `xcstringstool` compiles `Localizable.xcstrings` into `<lang>.lproj` folders in the bundle | Not compiled; the English text in the code is shown |
 
-In 1.0.1 the String Catalog contains English only, so the text you see is the same in both cases.
+In 1.0.2 the String Catalog contains English only, so the text you see is the same in both cases.
 
 ## Updating
 
@@ -147,7 +147,7 @@ Sightglass never downloads or installs anything by itself.
 - the main window shows a banner at the top, "Sightglass *version* is available", with the start of its release notes and two buttons, **Later** and **Open Release Page**;
 - Settings › General shows "*tag* is available" under the switch.
 
-There is no notification. **Check Now** in Settings › General asks at once. A pre-release install (such as 0.1.0-beta.2) is offered pre-releases too, so it is offered 1.0.1; a stable install such as 1.0.0 is offered stable releases only. The check sends no identifier beyond the user agent `Sightglass`.
+There is no notification. **Check Now** in Settings › General asks at once. A pre-release install (such as 0.1.0-beta.2) is offered pre-releases too, so it is offered 1.0.2; a stable install such as 1.0.0 is offered stable releases only. The check sends no identifier beyond the user agent `Sightglass`.
 
 **To update a downloaded copy:** quit Sightglass (right-click its menu bar item › **Quit Sightglass**), download the new zip, replace `/Applications/Sightglass.app` with the new one, and approve the first open again as above (it is needed once per downloaded version).
 

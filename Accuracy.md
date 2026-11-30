@@ -1,6 +1,6 @@
 # Accuracy
 
-How Sightglass decides what a number means, how it marks a number it cannot fully stand behind, and how its figures are checked against macOS's own tools. The last sections give the results of the independent verifier for 1.0.1, 1.0.0 and 0.1.0-beta.2, including the checks that fail.
+How Sightglass decides what a number means, how it marks a number it cannot fully stand behind, and how its figures are checked against macOS's own tools. The last sections give the results of the independent verifier for 1.0.2, 1.0.1, 1.0.0 and 0.1.0-beta.2, including the checks that fail.
 
 ## Three value states
 
@@ -95,6 +95,18 @@ swift build -c release
 A full run takes about 10 minutes; `--idle 3 --load 3` is a quick look. The exit status is 0 when every check passes, 1 when any fails, 64 on a usage error. It needs no `sudo`, installs nothing, and writes only inside a temporary folder that it deletes at the end. Each load process exits when the verifier goes away, and after 30 minutes at most.
 
 `sightglass-verify measure --pid <pid> [--seconds 300]` measures a running process's CPU time, energy, wakeups and footprint every 10 s: the own-cost check described in [[Performance modes and own cost]].
+
+## Results at 1.0.2
+
+One full run with default rounds of the 1.0.2 build, 2026-11-30, on a Mac in use (load 3.9 at the start, 7.4 at the end), the measured copy recording its own history file as the only recorder: **270 of 273 checks pass.**
+
+| Check | What happened |
+|---|---|
+| `gpu.utilization (over the stated window)`, idle | 26 of 30 rounds inside ±5 points; 27 are needed. |
+| `gpu.utilization (over the stated window)`, load | As above, 26 of 30. |
+| `history: load child core-seconds` (load) | 34.4 s recorded against 39.4 s, 4 of 8 rounds inside ±10%. |
+
+The per-process CPU check that failed at 1.0.1 now compares over Sightglass's own window (processes read every 10 ms) instead of `ps` over the whole command, and passes. The Disk line's purgeable figure is read with its unit.
 
 ## Results at 1.0.1
 

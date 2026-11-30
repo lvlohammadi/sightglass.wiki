@@ -4,7 +4,7 @@ How a Sightglass release is prepared: the version and build number, what `script
 
 ## Version and build number
 
-The version has one home: `SightglassVersion.current` in [Sources/SightglassEngine/Version.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Version.swift) (`1.0.1` at 5df2f6c). The app and `sightglass --version` report it. `scripts/version.sh` reads it:
+The version has one home: `SightglassVersion.current` in [Sources/SightglassEngine/Version.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Version.swift) (`1.0.2` at fd226b7). The app and `sightglass --version` report it. `scripts/version.sh` reads it:
 
 | Command | Prints | Used for |
 |---|---|---|
@@ -15,7 +15,7 @@ The version has one home: `SightglassVersion.current` in [Sources/SightglassEngi
 
 The version must start with `MAJOR.MINOR.PATCH`, or the script fails.
 
-**Build number.** The number of commits in the checkout's history (`git rev-list --count HEAD`), so it only grows along `main`. `SIGHTGLASS_BUILD_NUMBER` overrides it (the Homebrew formula sets the release's). Without the full history (a source archive or a shallow clone) it falls back to the short version. 0.1.0-beta.2 is build 217, commit 7bb6175; 1.0.1 is build 479, commit 832dd27.
+**Build number.** The number of commits in the checkout's history (`git rev-list --count HEAD`), so it only grows along `main`. `SIGHTGLASS_BUILD_NUMBER` overrides it (the Homebrew formula sets the release's). Without the full history (a source archive or a shallow clone) it falls back to the short version. 0.1.0-beta.2 is build 217, commit 7bb6175; 1.0.1 is build 479, commit 832dd27; 1.0.2 is build 489, commit 47e21a5.
 
 **Commit.** From git, or, in an archive made by `git archive` or GitHub's source download, from a line that `.gitattributes` asks git to fill in.
 
@@ -82,7 +82,7 @@ Releases are signed ad hoc and not notarised, because the project has no paid Ap
 
 ## Homebrew formula
 
-[Packaging/sightglass.rb](https://github.com/lvlohammadi/sightglass/blob/main/Packaging/sightglass.rb) builds the app and the command-line tool from the release's source archive with `scripts/make-app.sh`, installs `Sightglass.app` in its keg and links `sightglass` into Homebrew's `bin`. It needs nothing beyond the source, since the package has no dependencies. The formula points at the `v1.0.1` source archive with `BUILD_NUMBER = "479"`; it sets `SIGHTGLASS_BUILD_NUMBER` from that value except for a `--HEAD` build.
+[Packaging/sightglass.rb](https://github.com/lvlohammadi/sightglass/blob/main/Packaging/sightglass.rb) builds the app and the command-line tool from the release's source archive with `scripts/make-app.sh`, installs `Sightglass.app` in its keg and links `sightglass` into Homebrew's `bin`. It needs nothing beyond the source, since the package has no dependencies. The formula points at the `v1.0.2` source archive with `BUILD_NUMBER = "489"`; it sets `SIGHTGLASS_BUILD_NUMBER` from that value except for a `--HEAD` build.
 
 It is published through the tap [lvlohammadi/homebrew-tap](https://github.com/lvlohammadi/homebrew-tap) as `Formula/sightglass.rb`; users run `brew install lvlohammadi/tap/sightglass`.
 

@@ -2,7 +2,7 @@
 
 Sightglass is a macOS menu bar monitor that answers one question: what is using this Mac,
 and why. This wiki describes everything the app and its command-line tool do, setting by
-setting and figure by figure, as of release 1.0.1 and the `main` branch after it.
+setting and figure by figure, as of release 1.0.2 and the `main` branch after it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/banner-dark.jpg">
@@ -15,9 +15,9 @@ feature on ([[Privacy and permissions]]).
 
 ## Status
 
-This is version 1.0.1 (2026-11-30), a fix release after 1.0.0. The features described in this wiki are built and covered by tests, and the figures have been checked against the system's own tools (`top`, Activity Monitor, `vm_stat`, `ioreg` and others; see [[Accuracy]]): 271 of 272 verifier checks pass. I use it every day on one M3 Pro; no other chip has been tried.
+This is version 1.0.2 (2026-11-30), a cost release after 1.0.0 and 1.0.1. The features described in this wiki are built and covered by tests, and the figures have been checked against the system's own tools (`top`, Activity Monitor, `vm_stat`, `ioreg` and others; see [[Accuracy]]): 270 of 273 verifier checks pass at 1.0.2. I use it every day on one M3 Pro; no other chip has been tried.
 
-Its own cost is over every CPU budget in 1.0 (measured at 1.0.1: menu bar only 0.59% of one core, the pinned CPU panel 3.12%, the main window 11.6%; see [[Performance modes and own cost]]). What is off by default, never tried by hand or not built: [[Known limitations in 1.0]].
+Its own CPU cost is over every budget and its memory within (measured at 1.0.2 on a Mac in use: menu bar only 0.56% of one core, the pinned CPU panel 3.03%, the main window 11.2%; see [[Performance modes and own cost]]). What is off by default, never tried by hand or not built: [[Known limitations in 1.0]].
 
 ## Start here
 

@@ -1,1 +1,1 @@
-Sightglass · MIT licence · [Repository](https://github.com/lvlohammadi/sightglass) · [Releases](https://github.com/lvlohammadi/sightglass/releases) · [Report a problem](https://github.com/lvlohammadi/sightglass/issues) · Pages describe 1.0.1 and `main` after it.
+Sightglass · MIT licence · [Repository](https://github.com/lvlohammadi/sightglass) · [Releases](https://github.com/lvlohammadi/sightglass/releases) · [Report a problem](https://github.com/lvlohammadi/sightglass/issues) · Pages describe 1.0.2 and `main` after it.

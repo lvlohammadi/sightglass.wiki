@@ -1,6 +1,6 @@
 # Known limitations in 1.0
 
-What Sightglass 1.0.1 does not do, has not been tried on, or does over budget. The same list is in the [README](https://github.com/lvlohammadi/sightglass#known-limitations-in-10) and the [1.0.1 release notes](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.1).
+What Sightglass 1.0.2 does not do, has not been tried on, or does over budget. The same list is in the [README](https://github.com/lvlohammadi/sightglass#known-limitations-in-10) and the [1.0.2 release notes](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.2).
 
 - **Not signed by Apple.** There is no Developer ID (no paid Apple Developer membership), so
   the app is signed ad hoc and the first open needs one approval in System Settings, as
@@ -29,15 +29,16 @@ What Sightglass 1.0.1 does not do, has not been tried on, or does over budget. T
   [docs/capabilities.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/capabilities.md)); per-process network for other accounts in
   the helper (it needs the network statistics source to run as root); Cursor's exact plan
   limits (Cursor writes none locally).
-- **Own cost is over budget.** Measured at 1.0.1: menu bar only 0.59% of one core and 117 MB
-  (budget 0.5%, 80 MB); CPU panel pinned 3.12% and 138 MB (budget 2%, 120 MB); main window on
-  Overview 11.6% and 158 MB (budget 5%, 200 MB). The figures published with 1.0.0 were
-  measured while another copy shared the history file and are replaced by these. The pinned panel's cost is SwiftUI's rendering
-  of its per-second sections, which has no cheap fix; the window's is the Overview's live
-  sections. The cost with background network recording on is not measured
+- **Own CPU cost is over budget; memory is within.** Measured at 1.0.2 on a Mac in use (load
+  3.3–4.1): menu bar only 0.56% of one core and 23–38 MB (budget 0.5%, 80 MB); CPU panel pinned
+  3.03% and 45 MB (budget 2%, 120 MB); main window on Overview 11.2% and 122 MB (budget 5%,
+  200 MB; 8.2% on a quiet Mac before the release). The pinned panel's cost is SwiftUI's
+  rendering of its per-second sections; the window's is the Overview's per-second update and
+  a floor of about 4.3% that remains with its content hidden and is not yet broken down. The cost with background network recording on is not measured
   ([docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md)).
-- **Accuracy**: 271 of 272 verifier checks pass at 1.0.1. Failing: per-process CPU at idle,
-  179 of 204 process rounds within 2 points of `ps`
+- **Accuracy**: 270 of 273 verifier checks pass at 1.0.2, on a Mac in use. Failing: GPU
+  utilisation over its stated window (idle and load, 26 of 30 rounds each) and the recorded
+  core-seconds of a busy short-lived process (34.4 s against 39.4 s, 4 of 8 rounds)
   ([docs/accuracy-audit.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/accuracy-audit.md)).
 
 See also [[Performance modes and own cost]], [[Accuracy]], [[Privacy and permissions]].

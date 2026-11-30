@@ -1,6 +1,6 @@
 # Privacy and permissions
 
-Every connection Sightglass can make to another machine, what turns each one on or off, the system permissions it may ask for and when, and what it keeps on disk, as of release 1.0.1 and `main` at 5df2f6c. There is no telemetry, no analytics, no crash upload and no server run by the project.
+Every connection Sightglass can make to another machine, what turns each one on or off, the system permissions it may ask for and when, and what it keeps on disk, as of release 1.0.2 and `main` at fd226b7. There is no telemetry, no analytics, no crash upload and no server run by the project.
 
 ## Outbound connections
 

@@ -1,6 +1,6 @@
 # Settings reference
 
-Every control in the Settings window, section by section, with its default and its effect, as of release 1.0.1 and `main` at 5df2f6c. The last column gives the key in the defaults domain `io.github.lvlohammadi.sightglass`, for scripting or for resetting one setting.
+Every control in the Settings window, section by section, with its default and its effect, as of release 1.0.2 and `main` at fd226b7. The last column gives the key in the defaults domain `io.github.lvlohammadi.sightglass`, for scripting or for resetting one setting.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-settings-dark.jpg">
@@ -128,7 +128,7 @@ The history file is `~/Library/Application Support/Sightglass/history.sqlite`. "
 
 | Row | Shows |
 |---|---|
-| **Version** | The version, for example `1.0.1` |
+| **Version** | The version, for example `1.0.2` |
 | **Build** | The build number and the commit it was built from. Hidden when the app's bundle does not state them (a `swift run` build) |
 | **Licence** | MIT |
 | **Source code**, **Report a problem** | Links to the repository and to its issues |

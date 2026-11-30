@@ -84,9 +84,23 @@ The PRD sets a budget for the app's own use of the machine and asks that each re
 - Where the time goes was found with `sample(1)` and the Time Profiler (`xcrun xctrace`).
 - Machine: one Apple M3 Pro MacBook Pro (11 cores, 18 GB, macOS 27.2.1), on AC power, with other apps running. No other chip has been measured.
 
+### Figures for 1.0.2
+
+Five minutes per run of the 1.0.2 build, 2026-11-30, default settings, with a private history file, **on a Mac in use** (music playing, about one core, and another copy of Sightglass running; load 3.3–4.1). These are the figures in the v1.0.2 release notes:
+
+| What is open | Runs | CPU, share of one core | Footprint peak | Budget | Verdict |
+|---|---|---|---|---|---|
+| Menu bar only | 2 | **0.56%** (0.51 and 0.62%) | 23–38 MB | 0.5%, 80 MB | **CPU over**, memory within |
+| CPU panel pinned | 1 | **3.03%** | 45 MB | 2%, 120 MB | **CPU over**, memory within |
+| Main window on Overview | 1 | **11.2%** (8.2% on a quiet Mac, one run before the release with the same fixes) | 122 MB | 5%, 200 MB | **CPU over**, memory within |
+
+What 1.0.2 changed: the Overview's owner table compares the text each cell shows (and each bar to the pixel) instead of raw readings, so it is no longer laid out again every second; the per-app network lookup keeps one process classifier instead of making a fresh one (about 75 ms) on every sweep; the saved per-site network history (about 12 MB in memory) loads on the first read of the network instead of at launch, so the idle footprint after three minutes went from 55 MB to 22 MB; the history pruning's orphan check no longer reads the whole usage table twice.
+
+Open: with the Overview's table, cards, cores and sidebar footer all hidden, the window still costs about 4.3% of one core, not yet broken down. The menu bar's per-minute work (sampler tick, history roll-ups, the status item, SMC and tunnel reads) is not reduced further; SMC keys are still read for every sensor, not only those shown. The cost with background network recording on is not measured.
+
 ### Figures for 1.0.1
 
-Five minutes per run at commit **7ce595d**, 2026-11-30, default settings (Efficient; background network and quality recording off), each copy recording to its own private history file (a copy of a real 38 MB one). These are the figures in the v1.0.1 release notes:
+Five minutes per run at commit **7ce595d**, 2026-11-30, default settings (Efficient; background network and quality recording off), each copy recording to its own private history file (a copy of a real 38 MB one). These were the figures in the v1.0.1 release notes:
 
 | What is open | Runs | CPU, share of one core: median (range) | Footprint peak | Budget | Verdict |
 |---|---|---|---|---|---|
@@ -126,7 +140,7 @@ The commits after 0b35681 in that pre-release were not re-measured.
 
 Between the two releases: a change, merged as pull request #34 (`perf/cpu-panel-cost`), gave each panel section only the values it displays and made the sections `Equatable` views. Measured over 180 s, the CPU panel went from 3.86% (before, at d6da55d) to 3.42% (after). Two runs on a busy Mac cannot separate that difference from load. What remains is the work of the values that change every second (gauge, bars, core cells, graphs), which SwiftUI rebuilds and Core Animation commits once a second, plus about 0.9% of a core for the engine.
 
-On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, while other builds and tests ran on the same Mac, gave 1.86% (`main` at 629f15d, 43 MB peak, load average 8.6 at start), 2.03% and 3.46% (an experimental branch that drew the gauges, bars, core map and graphs as one Core Graphics bitmap each; it showed no measurable gain, raised the footprint and was not kept). So the panel's figure ranged from 1.86% to 3.46% of one core across runs on a busy Mac; the runs for 1.0.1 above put it at 3.12%, over the 2% budget. The process sweep plus owner aggregation costs about 0.2 to 0.4% of a core every 2 s; it already caches each process's name, path, arguments and responsible process. The remaining option named in docs/overhead.md, a slower panel refresh in Efficient mode, has not been taken.
+On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, while other builds and tests ran on the same Mac, gave 1.86% (`main` at 629f15d, 43 MB peak, load average 8.6 at start), 2.03% and 3.46% (an experimental branch that drew the gauges, bars, core map and graphs as one Core Graphics bitmap each; it showed no measurable gain, raised the footprint and was not kept). So the panel's figure ranged from 1.86% to 3.46% of one core across runs on a busy Mac; the runs for 1.0.1 and 1.0.2 above put it at 3.12% and 3.03%, over the 2% budget. The process sweep plus owner aggregation costs about 0.2 to 0.4% of a core every 2 s; it already caches each process's name, path, arguments and responsible process. The remaining option named in docs/overhead.md, a slower panel refresh in Efficient mode, has not been taken.
 
 ### Earlier figures
 
@@ -135,7 +149,7 @@ On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, w
 | 0.1.0-beta.1 (ca7bb87) | 0.50% (Efficient), 2.18% (Balanced) | 4.37% | 3.38% | docs/overhead.md |
 | Mode runs (c17c7cd) | Efficient 0.28%, Balanced 0.62%, Detailed 0.79% | 2.41% (Efficient) | 1.94% (Efficient) | docs/overhead.md, "Performance modes" |
 
-Settings › Performance shows one figure per mode under the picker, with where it was measured: "Measured at 1.0.1: 0.59% of one core with only the menu bar" (Efficient), 0.75% at 0.1.0-beta.2 (Balanced), and 0.79% at c17c7cd (Detailed). Only Efficient was re-measured for 1.0.1. They come from one table, `measured` in [`Sources/SightglassUI/Models/PerformanceModeInfo.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Models/PerformanceModeInfo.swift); docs/overhead.md names it, and after a release is measured that table gets its figures and release name. A mode that was not re-measured keeps its older figure and commit.
+Settings › Performance shows one figure per mode under the picker, with where it was measured: "Measured at 1.0.2: 0.56% of one core with only the menu bar" (Efficient), 0.75% at 0.1.0-beta.2 (Balanced), and 0.79% at c17c7cd (Detailed). Only Efficient was re-measured for 1.0.2. They come from one table, `measured` in [`Sources/SightglassUI/Models/PerformanceModeInfo.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Models/PerformanceModeInfo.swift); docs/overhead.md names it, and after a release is measured that table gets its figures and release name. A mode that was not re-measured keeps its older figure and commit.
 
 The engine on its own, counted on its thread for one simulated minute (`TickBudgetTests`, menu bar showing CPU, memory and network): Efficient 35 ms, Balanced 58 ms, Detailed 98 ms, that is 0.06%, 0.10% and 0.16% of a core. The rest of each mode's cost is the main thread drawing what changed.
 
