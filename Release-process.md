@@ -47,7 +47,7 @@ scripts/release.sh             # the real thing: every check must pass
 | Tag is free | `v<version>` exists locally or on `origin` |
 | CHANGELOG section | `CHANGELOG.md` has no `## [<version>]` section (a dry run then takes the notes from `[Unreleased]`) |
 | Tests | `./scripts/test.sh` fails |
-| No build-machine paths | `scripts/check-paths.sh`, run on the built app, finds a `/Users/` path with `strings` other than the documented example paths (the `/Users/dev/…` sample data and the `/Users/…` placeholder) |
+| No build-machine paths | `scripts/check-paths.sh`, run on the built app, finds a `/Users/` path with `strings` other than the documented example paths (the `/Users/dev/…` sample data, the `/Users/demo/…` paths of the `--demo` data set, and the `/Users/…` placeholder) |
 
 In a dry run each failure is printed with "(dry run: continuing)" and counted; at the end it says how many checks failed and that nothing was tagged, pushed or published. In a real run the first failure stops the script.
 
