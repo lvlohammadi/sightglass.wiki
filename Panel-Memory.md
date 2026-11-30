@@ -2,6 +2,11 @@
 
 The Memory panel shows how the Mac's unified memory is used, how much pressure it is under, swap, and which apps hold the most. This page goes through it section by section and says where every figure comes from.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-memory-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-memory-light.jpg" width="420" alt="The Memory panel">
+</picture>
+
 ## Layout
 
 From top to bottom:

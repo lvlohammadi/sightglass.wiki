@@ -2,6 +2,11 @@
 
 The combined item's panel is a list of blocks you choose, size and arrange. The module panels (CPU, Memory, Disk, Power and heat) let you hide and reorder their sections. Any panel except the combined one can be pinned as a floating window. This page covers all three.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-layout-edit-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-layout-edit-light.jpg" width="420" alt="Editing the This Mac panel layout">
+</picture>
+
 ## The combined panel
 
 The combined menu bar item opens the panel headed "This Mac". Its content is a layout of up to **16 blocks**. The default layout is:

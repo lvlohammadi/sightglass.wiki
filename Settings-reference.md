@@ -1,6 +1,11 @@
 # Settings reference
 
-Every control in the Settings window, section by section, with its default and its effect, as of `main` at 629f15d. The last column gives the key in the defaults domain `io.github.lvlohammadi.sightglass`, for scripting or for resetting one setting.
+Every control in the Settings window, section by section, with its default and its effect, as of `main` at df6fc92. The last column gives the key in the defaults domain `io.github.lvlohammadi.sightglass`, for scripting or for resetting one setting.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-settings-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-settings-light.jpg" width="720" alt="The Settings window">
+</picture>
 
 Open Settings from the menu bar item's right-click menu › **Settings…**, the gear in the **This Mac** panel, or **Settings** in the main window's sidebar (⌘,). The window ("Sightglass Settings") has a sidebar of sections; ↑ and ↓ move between them once the sidebar has focus. Its minimum size is 700 × 480 pt.
 
@@ -12,7 +17,10 @@ Sources: [`Window/Settings/SettingsWindow.swift`](https://github.com/lvlohammadi
 |---|---|---|---|---|
 | Start | **Open at login** | off | Registers the app as a login item with macOS's own service. The switch always shows what macOS reports. When macOS wants approval, **Allow in Login Items…** opens System Settings; when the app is not run from its bundle, the switch is disabled with "Available when Sightglass runs from Applications". | none (kept by macOS) |
 | Start | **Check for updates once a day** | on | Asks `api.github.com` once a day whether a newer release exists. It never downloads anything. Under the switch: when it last asked ("Never checked", "Up to date, checked …", or "*tag* is available") and **Check Now**. Same switch as Privacy › **Check for updates**. | `outbound.updateCheck` |
+| Shortcuts | **Search** | ⌃⌥⌘K | The global shortcut that opens Search. Click the combination, then type a new one that includes ⌘, ⌥ or ⌃; Esc cancels. A combination the other shortcut uses is refused ("Lens already uses it"); one another app holds is refused by macOS ("In use by another app: kept …") and the previous one keeps working. **Reset** (shown when not the default) restores ⌃⌥⌘K. See [[Keyboard shortcuts]]. | `shortcut.search` |
+| Shortcuts | **Lens** | ⌃⌥⌘L | The same, for Lens. | `shortcut.lens` |
 | Figures | **CPU per app** | Share of one core (Activity Monitor) | How each app's CPU is shown: **Share of one core (Activity Monitor)** (100% = one core busy, as Activity Monitor) or **Share of the whole Mac** (divided by the number of cores). | `cpuScale` |
+| Scan folders | The folder list, a remove button per folder, **Add…**, **Default** | `~/Developer` | The folders searched (three levels down) for git worktrees and dependency folders. Read before every scan, so a change applies without a restart. With no folders, worktrees are found only from running processes and dependency folders are not searched. **Default** goes back to `~/Developer` alone. See [[Developer tools]]. | `developer.scanFolders` |
 | Settings file | **Move settings to another Mac**: **Export…**, **Import…** | — | Export writes every setting to a property list ("Sightglass Settings.plist"). What only means something on this Mac stays out: window frames, pinned panel positions, permission answers, the first-run flag and the last update check. Import writes the file's settings and offers **Restart**, since settings are read at launch. A file from a newer format is refused. | — |
 
 ## Menu bar
@@ -56,7 +64,7 @@ See [[Performance modes and own cost]].
 | **Performance** (mode) | **Efficient**, **Balanced**, **Detailed** | Efficient | Efficient: "Reads what the menu bar shows; the rest every 10 to 30 s. History has 10-second points until a panel opens." Balanced: "Reads everything every 2 s and apps every 10 s. History has 2-second points." Detailed: "Reads everything every second and apps every 5 s. History has 1-second points." On battery, in Low Power Mode or under thermal pressure the app uses the next quieter mode and says so under the picker. | `performanceMode` |
 | **Update rate**: **CPU**, **Memory**, **GPU**, **Network**, **Disk**, **Power and heat**, **Apps and processes** | **Auto**, 1 s, 2 s, 5 s, 10 s, 30 s | Auto for each | Auto leaves the interval to the performance mode. A number is the shortest interval for that module: it can only slow a module down, never read it faster than the mode does. | `updateRate.cpu`, `updateRate.memory`, `updateRate.gpu`, `updateRate.network`, `updateRate.disk`, `updateRate.power`, `updateRate.processes` |
 
-Under the mode picker the window shows the measured cost of the chosen mode with only the menu bar ("Measured: … of one core with only the menu bar"): 0.28% Efficient, 0.62% Balanced, 0.79% Detailed, from the five-minute runs of 2026-11-29 in `docs/overhead.md`.
+Under the mode picker the window shows the measured cost of the chosen mode with only the menu bar, and where it was measured ("Measured at *release*: … of one core with only the menu bar"): Efficient 0.21% and Balanced 0.75% at 0.1.0-beta.2; Detailed 0.79% at c17c7cd (not re-measured for 0.1.0-beta.2). The figures come from one table, `measured` in [`Models/PerformanceModeInfo.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Models/PerformanceModeInfo.swift), which `docs/overhead.md` names.
 
 ## Privacy
 
@@ -64,10 +72,13 @@ The section starts with "No telemetry. Nothing else leaves this Mac." See [[Priv
 
 | Group | Setting | Default | Effect | Key |
 |---|---|---|---|---|
-| Connections | **Check for updates** | on | `api.github.com`, once a day. Same switch as General › Check for updates once a day. | `outbound.updateCheck` |
-| Connections | **Public address lookup** | off | Lets the Network views look up this Mac's public address, at the lookup service you choose. | `outbound.publicAddress` |
-| Connections | **AI provider status pages** | off | Lets the AI views read providers' public status pages (status.openai.com, status.claude.com, …). | `outbound.providerStatus` |
-| Connections | **Coding-tool limits** | off | Lets coding-tool usage ask each tool's own service, after sign-in. | `outbound.codingToolLimits` |
+| Connections | **Check for updates** | on | "api.github.com, once a day". Same switch as General › Check for updates once a day. | `outbound.updateCheck` |
+| Connections | **Public address lookup** | off | "the lookup service you choose". Same switch as the one in the Network area's Public address card. | `outbound.publicAddress` |
+| Connections | **AI provider status pages** | off | "status.openai.com, status.claude.com, …". Same switch as **Provider status** in the AI panel. | `ai.providerStatus.on.v1` |
+| Connections | **Codex live limits** | off | "Codex's server, through the codex command": runs `codex app-server` every 5 minutes. Same switch as **Live limits** on the Codex card. | `ai.codexCLI.on.v1` |
+| Coding tools | **Read Claude Code's usage files**, **Read Codex's usage files**, **Read Cursor's usage files** | off until you answer | "On this Mac only; nothing is sent". Until a tool is allowed, none of its files are opened and its card shows a dash. The same answer as the question on the tool's card in the AI views. | `ai.localFiles.claudeCode.v1`, `ai.localFiles.codex.v1`, `ai.localFiles.cursor.v1` |
+| Coding tools | **Claude Code live limits** | off | Adds Sightglass as Claude Code's status line (in `~/.claude/settings.json`), which receives the plan's limits after each response. Shows "Status line in use" instead of a switch when another status line is set. Same switch as **Live limits** on the Claude Code card. | — (Claude Code's settings file) |
+| Coding tools | **Codex live limits** | off | The same value as Connections › Codex live limits. | `ai.codexCLI.on.v1` |
 | Permissions | **Wi-Fi network name** | not asked | macOS shows the network name only to apps with Location access; Sightglass does not read your location. Shows **Allow** (not asked yet), **Allowed**, or **Open System Settings** (refused). | kept by macOS |
 | Privileged helper | **Status** and **Administrator**: **Install…**, **Update…**, **Remove…** | not installed | Installs or removes the optional read-only root helper, through macOS's administrator prompt. Works only from the app in a bundle ("Install and remove work from the app in Applications."). The project has never installed it itself; see [[Optional helper]]. | — |
 
@@ -83,8 +94,8 @@ The history file is `~/Library/Application Support/Sightglass/history.sqlite`. "
 
 | Group | Setting | Choices | Default | Effect | Key |
 |---|---|---|---|---|---|
-| On disk | **Keep** | 7, 30, 90, 365 days | 90 days | How long the coarsest history tier is kept. | `history.retentionDays` |
-| On disk | **Largest file** | 50 MB, 100 MB, 200 MB, 500 MB, 1 GB | 200 MB | When the file reaches this size, the oldest history is dropped first. | `history.capMB` |
+| On disk | **Keep** | 7, 30, 90, 365 days | 90 days | How long the coarsest history tier is kept. Moving to or from 7 days moves the recorded rows to the new tiers at the next launch. | `history.retentionDays` |
+| On disk | **Largest file** | 50 MB, 100 MB, 200 MB, 500 MB, 1 GB | 200 MB | When the file reaches this size, the oldest detail is first combined into coarser steps (totals are kept), and only then is the oldest history dropped. | `history.capMB` |
 | On disk | **Now** | — | — | The file's size on disk now (with its log), and **Show in Finder**. | — |
 
 ## About
@@ -95,6 +106,7 @@ The history file is `~/Library/Application Support/Sightglass/history.sqlite`. "
 | **Build** | The build number and the commit it was built from |
 | **Licence** | MIT |
 | **Source code**, **Report a problem** | Links to the repository and to its issues |
+| **Copy diagnostics** | Copies text for a bug report to the clipboard (the button then reads "Copied"): the version, build and commit, the macOS version, the chip, the app's state (performance mode, menu bar items, menu bar refresh, Open at login, update check, privileged helper, refused shortcuts) and this run's log entries from the last hour. Home-folder paths are shortened to `~`, and any other `/Users/<name>` to `/Users/…`. See [[Troubleshooting and FAQ]] |
 
 ## Not in the Settings window
 
@@ -106,6 +118,8 @@ Some choices are kept in the same defaults domain but set elsewhere:
 | A "Not now" answer to a permission prompt | The prompt beside the feature | `permission.declined.location`, `permission.declined.notifications` |
 | Which panels are pinned, and where | The pin in a panel's header | `pinnedPanels`, `pinnedPanel.<module>.topLeft` |
 | When the update check last asked | Automatic | `updates.lastCheck` |
-| The Search and Lens shortcuts (default ⌃⌥⌘K and ⌃⌥⌘L) | No control at 629f15d | `shortcut.search`, `shortcut.lens` |
+| The hidden-menu-bar guide has been shown | Automatic, the first time every item is hidden five seconds after launch | `menuBarGuide.shown` |
+| Network site history and excluded apps | The Network area's privacy controls | `network.privacy.v1` |
+| The public quality target | The Network area | `network.qualityTarget.v1` |
 
 To put every setting back to its default, quit Sightglass and run `defaults delete io.github.lvlohammadi.sightglass`; see [[Troubleshooting and FAQ]].

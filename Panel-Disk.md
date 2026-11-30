@@ -2,6 +2,11 @@
 
 The Disk panel shows the space on each volume, how fast the disks are reading and writing, and which apps are doing it. This page goes through it section by section and says where every figure comes from.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-disk-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-disk-light.jpg" width="420" alt="The Disk panel">
+</picture>
+
 ## Layout
 
 From top to bottom:

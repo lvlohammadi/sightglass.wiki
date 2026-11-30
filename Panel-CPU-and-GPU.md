@@ -2,6 +2,11 @@
 
 The CPU panel opens from the CPU item in the menu bar (or a CPU card in the combined panel). It shows how busy the processor is, core by core, who is using it, and the GPU's load. This page goes through it section by section and says where every figure comes from.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-cpu-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-cpu-light.jpg" width="420" alt="The CPU and GPU panel">
+</picture>
+
 ## Layout
 
 From top to bottom:
@@ -31,7 +36,7 @@ Section titles are drawn in capitals on screen; this page spells them as the sou
 
 One cell per core, performance cores first (in the CPU hue), then efficiency cores (in the memory hue), with a wider gap between the two clusters. Each cell fills from the bottom to that core's load. The title line carries the cluster averages, "P …% · E …%".
 
-Cluster frequency is **not shown** in the panel at 629f15d. The core map can draw a frequency line under each cluster, but the app never asks the engine to read frequency, so the line stays hidden; the cluster averages' tooltip says "Cluster frequency is not read yet; it needs a costlier counter that runs only while this panel is open." The engine's IOReport frequency reader is used by the command-line tool only ([[Command-line tool]]).
+Cluster frequency is read only while the CPU panel or the CPU view in the main window is on screen: the IOReport counter costs about nine times the rest of the fast sample, so the view asks the engine for it when it appears and releases it when it closes. The readings go to the core map (its frequency line under each cluster) and to the **Cluster frequency** row in the facts. The cluster averages' tooltip still reads "Cluster frequency is not read yet; it needs a costlier counter that runs only while this panel is open." at df6fc92, which is out of date.
 
 ## Facts
 
@@ -42,6 +47,7 @@ A key–value card:
 | Load 1 · 5 · 15 min | The three load averages, two decimals. |
 | Processes · threads | All processes, and threads of your own processes (tooltip: "Threads are counted for your own processes; other users' processes need the optional helper."). A dash until the second process sample. |
 | Temperature · thermal state | The CPU temperature and macOS's thermal state (nominal, fair, serious, critical). |
+| Cluster frequency | "P 3.84 · E 2.66 GHz": the average running frequency of the performance and efficiency clusters, two decimals; a dash ("Not read yet") until the first reading. Read only while this view is open (tooltip says so). |
 | CPU power | Always a dash: "This Mac does not report CPU power to apps on macOS 27". |
 | Uptime | Time since boot. |
 
@@ -84,13 +90,16 @@ Definitions of every number are in [docs/ARCHITECTURE.md](https://github.com/lvl
 
 ## Own cost
 
-The CPU panel is the dearest panel to keep open, and it is **over its budget**. The budget for an open panel is 2% of one core ([PRD §9](https://github.com/lvlohammadi/sightglass/blob/main/docs/PRD.md)). Measured on an M3 Pro ([docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md)):
+The CPU panel is the dearest panel to keep open, and whether it meets its budget is **open**. The budget for an open panel is 2% of one core ([PRD §9](https://github.com/lvlohammadi/sightglass/blob/main/docs/PRD.md)). Measured on an M3 Pro ([docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md)):
 
 | Build | CPU panel pinned on screen | Verdict |
 |---|---|---|
 | v0.1.0-beta.2 (0b35681), five minutes | 3.45% of one core, 44 MB peak footprint | over the 2% budget |
 | Before `perf/cpu-panel-cost` (d6da55d), 180 s | 3.86% of one core | over |
 | After `perf/cpu-panel-cost` (merged in 629f15d), 180 s | 3.42% of one core | still over |
+| `main` (629f15d), Efficient, 180 s, busy Mac (load average 8.6 at start), 2026-11-30 | 1.86% of one core, 43 MB peak | under, on this run |
+
+Later runs of the same panel on the same busy Mac (other builds and tests running), including an experimental branch that was not kept, ranged from 1.86% to 3.46% of one core. Load on the Mac moves the figure more than the changes did, so the panel is being re-measured on a quiet Mac with three runs per build before it is called over or under the 2% budget.
 
 The `perf/cpu-panel-cost` change made each section compare its displayed values and skip redrawing when they did not change. About 11% came off, which two runs on a busy Mac cannot separate from load. What remains is the work of figures that change every second (gauge, bars, eleven core cells, the graph, the GPU line) plus about 0.9% of a core for the engine. Hiding sections you do not need ([[Customising the panel]]) removes their views. See [[Performance modes and own cost]].
 

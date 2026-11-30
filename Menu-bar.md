@@ -2,6 +2,11 @@
 
 Everything about Sightglass's menu bar items: the combined item and the per-module items, grouped or separate items, spacing, width and labels, the refresh rate, glyph only, the editor for each cell, the right-click menu, and what to do when macOS hides the item. All of it is set in Settings › **Menu bar**, which draws a live preview of the items with the same renderer the menu bar uses.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/menu-bar-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/menu-bar-light.jpg" alt="Sightglass items in the menu bar">
+</picture>
+
 Sources: [`Sources/SightglassUI/MenuBar/`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassUI/MenuBar), [`Styles/`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassUI/Styles), [`Window/SettingsView.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Window/SettingsView.swift), and sections 6 and 16 of [`docs/DESIGN.md`](https://github.com/lvlohammadi/sightglass/blob/main/docs/DESIGN.md).
 
 ## Items
@@ -16,7 +21,8 @@ Settings › Menu bar › **Items** lists every item with a switch to show it, a
 | **Network** | no | Download, Network (download and upload), or Upload | The Network panel |
 | **Disk** | no | Free disk (the start-up volume) | The Disk panel |
 | **Power and heat** | no | Temperature, Power or Battery | The Power and heat panel |
-| **Developer**, **AI** | no | When they are listed: the CPU figure, as a placeholder until these items get metrics of their own (`Styles/MenuBarStyle.swift`) | The Developer or AI panel |
+| **Developer** | no | Agents: the number of running coding-agent sessions (`AGT 3`), with `!` in the warning tone when one waits for you (`AGT 3!`) | The Developer panel |
+| **AI** | no | AI usage: the used share of the coding-tool limit nearest to running out (`AI 81%`), when one is known, current (read in the last 15 minutes) and not yet reset; else the number of running coding agents (`AI 2`); else no figure | The AI panel |
 
 A module item's first metric is its default, drawn in the **Value** style (label and number, for example `CPU 23%`).
 
@@ -70,7 +76,7 @@ Click the disclosure arrow beside an item to open its editor. The combined item 
 
 | Control | Choices | Default |
 |---|---|---|
-| Metric (shown when the item offers more than one) | Overall, CPU, GPU, Memory, Download, Upload, Network, Free disk, Temperature, Power, Battery (the combined item); a module item offers only its own metrics | — |
+| Metric (shown when the item offers more than one) | Overall, CPU, GPU, Memory, Download, Upload, Network, Free disk, Temperature, Power, Battery, Agents, AI usage (the combined item); a module item offers only its own metrics | — |
 | Style | The styles the metric supports (table below) | The metric's first style |
 | **Label** | checkbox | on |
 | **Unit** | checkbox | on |
@@ -96,6 +102,8 @@ For the Overall metric only **Compact** and the colour apply.
 | Temperature | Value, Graph, Dot |
 | Power | Value, Graph, Dot |
 | Battery | Value, Segments, Ring, Dot |
+| Agents | Value |
+| AI usage | Value, Ring, Dot |
 
 | Style | Drawing |
 |---|---|
@@ -120,6 +128,10 @@ A cell is marked as needing a look (amber) or critical (red) when:
 | Temperature | the thermal state is serious | the thermal state is critical |
 | Free disk | less than 10% of the start-up volume is free | less than 5% is free |
 | Battery | below 10% and not charging | — |
+| Agents | a session waits for you | — |
+| AI usage | a limit is 75% used or more | a limit is 90% used or more |
+
+The Agents and AI usage figures come from the developer store (and, for AI usage, the AI store's latest read), not from the system snapshot. While a cell shows either, the developer store is kept reading; the AI store is not started by the menu bar (it would probe model servers every 5 seconds), so AI usage shows a limit only after the AI panel or area has read one. Until the stores have read once, the cell shows a dash.
 
 ## The right-click menu
 
@@ -147,7 +159,9 @@ macOS has the final say over what the menu bar shows. An item can be missing bec
 - **System Settings › Menu Bar › Allow in the Menu Bar** has Sightglass turned off; turn it on there;
 - the menu bar is full, so macOS hides items behind the notch or its overflow control. Hold ⌘ and drag other items aside, or make Sightglass narrower: turn on **Group**, choose **Tight** gap, turn on **Glyph only**, or turn off module items.
 
-Sightglass does not detect a hidden item by itself at 629f15d. If an item is behind the overflow control, its panel still opens at its normal size: under another visible Sightglass item, or at the top right of the main screen. To reach the app without the item, launch it with a panel open:
+Five seconds after launch Sightglass checks its status items once. If every one of them is hidden (a visible one is still a way back in), it shows a small window, "Sightglass is hidden from the menu bar", with three steps (open System Settings › Menu Bar; under Allow in the Menu Bar, turn on Sightglass; if the menu bar is full, hold ⌘ and drag other items aside) and two buttons, **Done** and **Open Menu Bar Settings**. It is shown only once (the defaults key `menuBarGuide.shown`); delete that key to see it again.
+
+If an item is behind the overflow control, its panel still opens at its normal size: under another visible Sightglass item, or at the top right of the main screen. To reach the app without the item, launch it with a panel open:
 
 ```bash
 open /Applications/Sightglass.app --args --open cpu

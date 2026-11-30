@@ -1,6 +1,11 @@
 # Panel: Network
 
-The Network panel shows how fast data is moving now, the quality of the link to the router, a speed test on request, which apps and sites use the network, usage totals and the interface details. Its per-app flows, probes and link details are read only while this panel (or the Network area of the main window) is open. See [[Network]] for the main window's Network area.
+The Network panel shows how fast data is moving now, the quality of the link to the router, a speed test on request, which apps and sites use the network, usage totals and the interface details. Its probes and link details are read only while this panel (or the Network area of the main window) is open; per-app flows are also read every 10 seconds while history recording is on (see [[Network]]). See [[Network]] for the main window's Network area.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-network-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-network-light.jpg" width="420" alt="The Network panel">
+</picture>
 
 ## Layout
 
@@ -20,7 +25,7 @@ The Network panel has no optional sections: it cannot be rearranged in Settings.
 
 - The two large figures are the machine's total download and upload rate.
 - The mirrored graph scales both halves to the larger peak. A band, "Usual download for this hour on this Mac", appears once history exists. Hover shows "↓" and the rate at that moment; click pins it, drag selects a stretch.
-- The graph is drawn from the engine's in-memory history (up to 3,600 one-second samples). Unlike the CPU, Memory, Disk and Power panels, it does not load the recorded history for 6 h, 24 h and 7 d, so those ranges show at most what is held in memory.
+- Live and 1 h are drawn from the engine's in-memory history (up to 3,600 one-second samples). 6 h, 24 h and 7 d load the recorded network in and out series from the history file, like the CPU, Memory, Disk and Power panels, with the same note when the range has little or nothing recorded.
 
 ## Quality
 
@@ -30,6 +35,8 @@ The probe runs only while the panel is open; before its first round the card say
 - **Latency** (median round trip), **Jitter**, **Loss** and **DNS**.
 - A small line of recent round trips (the last 60).
 - "No drops today" or "N drops today". A drop starts at the first of two consecutive lost probes to a public target and ends at the next reply. The tooltip names the router the latency probes go to.
+
+When a public target is set in the Network window, an **Internet** row shows its median round trip and loss (an estimate, with the hint "Routed through a tunnel: the tunnel app may answer itself", when the route goes through a tunnel). Without a target the row is not shown and no drops can be counted.
 
 **DNS** is "Off" until you set a DNS test host in the Network window, because a lookup sends a query to your DNS servers.
 

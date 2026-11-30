@@ -4,7 +4,7 @@ How a Sightglass release is prepared: the version and build number, what `script
 
 ## Version and build number
 
-The version has one home: `SightglassVersion.current` in [Sources/SightglassEngine/Version.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Version.swift) (`0.1.0-beta.2` at 629f15d). The app and `sightglass --version` report it. `scripts/version.sh` reads it:
+The version has one home: `SightglassVersion.current` in [Sources/SightglassEngine/Version.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Version.swift) (`0.1.0-beta.2` at df6fc92). The app and `sightglass --version` report it. `scripts/version.sh` reads it:
 
 | Command | Prints | Used for |
 |---|---|---|
@@ -47,6 +47,7 @@ scripts/release.sh             # the real thing: every check must pass
 | Tag is free | `v<version>` exists locally or on `origin` |
 | CHANGELOG section | `CHANGELOG.md` has no `## [<version>]` section (a dry run then takes the notes from `[Unreleased]`) |
 | Tests | `./scripts/test.sh` fails |
+| No build-machine paths | `scripts/check-paths.sh`, run on the built app, finds a `/Users/` path with `strings` other than the documented example paths (the `/Users/dev/…` sample data and the `/Users/…` placeholder) |
 
 In a dry run each failure is printed with "(dry run: continuing)" and counted; at the end it says how many checks failed and that nothing was tagged, pushed or published. In a real run the first failure stops the script.
 
@@ -56,10 +57,9 @@ Everything goes to `build/release/`:
 
 | File | What |
 |---|---|
-| `Sightglass.app`, `dSYMs/` | Built, signed and checked by `scripts/make-app.sh --output build/release`, including its 5-second launch check |
+| `Sightglass.app`, `dSYMs/` | Built, signed and checked by `scripts/make-app.sh --output build/release`, including its 5-second launch check. The dSYMs stay local and are not published |
 | `Sightglass-<version>.zip` | The app, zipped with `ditto` (keeps the signature and extended attributes). The script unzips it to a temporary folder and verifies the signature again |
-| `Sightglass-<version>-dSYMs.zip` | The debug symbols, for crash reports |
-| `SHA256SUMS.txt` | SHA-256 of both zips |
+| `SHA256SUMS.txt` | SHA-256 of the zip |
 | `release-notes.md` | The CHANGELOG section for the version, then an Install section (how to open an ad-hoc signed app, the zip's checksum), a Build from source section, and the build number and commit |
 
 ### The commands it prints
@@ -71,12 +71,14 @@ git tag -a v<version> -m "Sightglass <version>"
 git push origin v<version>
 gh release create v<version> --prerelease --verify-tag --title "Sightglass <version>" \
     --notes-file build/release/release-notes.md \
-    build/release/Sightglass-<version>.zip build/release/Sightglass-<version>-dSYMs.zip build/release/SHA256SUMS.txt
+    build/release/Sightglass-<version>.zip build/release/SHA256SUMS.txt
 ```
 
 `--prerelease` is added only when the version has a suffix (such as `-beta.2`). It then reminds you to update the Homebrew formula with the tag's source archive and `BUILD_NUMBER`.
 
-Releases are signed ad hoc and not notarised, by choice: there is no Developer ID. See [[Installation]] for what that means for people who download a release.
+Each release has two files: `Sightglass-<version>.zip` and `SHA256SUMS.txt`. Releases no longer publish a `-dSYMs.zip`: the debug symbols carried the build machine's home path, so the zip was removed from both pre-releases. `scripts/make-app.sh` still writes the dSYMs to `build/dSYMs` (or `<output>/dSYMs`) for local use, and it builds with `-file-prefix-map` so that source paths inside the binaries read `Sources/…`, not the build machine's folders.
+
+Releases are signed ad hoc and not notarised, because the project has no paid Apple Developer membership (notarisation and a Developer ID certificate need one). See [[Installation]] for what that means for people who download a release.
 
 ## Homebrew formula
 
@@ -84,11 +86,11 @@ Releases are signed ad hoc and not notarised, by choice: there is no Developer I
 
 It is published through the tap [lvlohammadi/homebrew-tap](https://github.com/lvlohammadi/homebrew-tap) as `Formula/sightglass.rb`; users run `brew install lvlohammadi/tap/sightglass`.
 
-After the tag is pushed, `scripts/release.sh` prints the line that updates both copies of the formula:
+The formula has one source, `Packaging/sightglass.rb`. The tap's file is a copy of it:
 
 ```bash
-scripts/update-tap.sh X.Y.Z BUILD_NUMBER            # downloads the tag's source archive, sets url, sha256 and BUILD_NUMBER, runs brew style, pushes the tap
-scripts/update-tap.sh X.Y.Z BUILD_NUMBER --dry-run  # shows the change, pushes nothing
+scripts/update-tap.sh <version> <build>   # writes url, sha256 and BUILD_NUMBER into Packaging/sightglass.rb, then copies it unchanged to the tap's Formula/sightglass.rb
+scripts/update-tap.sh --check             # reports any difference between the two
 ```
 
 Commit the updated `Packaging/sightglass.rb` in the main repository too.

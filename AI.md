@@ -2,6 +2,11 @@
 
 What Sightglass shows about AI work on the Mac: local model servers and the models they hold, coding-tool usage and plan limits for Claude Code, Codex and Cursor, provider status pages, and an on-demand speed test for local models. Everything is read from this Mac unless you switch on one of the outbound reads described below; all of them are off by default.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-ai-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-ai-light.jpg" width="720" alt="The AI area">
+</picture>
+
 In the app this is the **AI** area in the main window's **Work** group (⌘7) and the [AI panel](Panel-AI). On the command line it is `sightglass ai` (see [[Command-line tool]]). The code is in [`Sources/SightglassAI`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassAI).
 
 ## When it reads
@@ -11,7 +16,7 @@ Nothing in the AI module runs until a view watches it. While the AI panel or are
 | Part | Interval |
 |---|---|
 | Local model servers | every 5 s |
-| Coding-tool files | every 60 s |
+| Coding-tool files (only tools you allowed) | every 60 s, and at once after an answer changes |
 | Default model-server ports, while no server is found | at most once a minute |
 | Codex live limits (only when switched on) | at most every 5 minutes |
 | Provider status pages (only when switched on) | every 5 minutes |
@@ -83,7 +88,9 @@ The panel shows tokens per second and time to first token; the command line also
 
 ## Coding-tool usage
 
-Sightglass reads usage for **Claude Code**, **Codex** and **Cursor** from their local files. Reading is read-only: files are only opened for reading, and Cursor's SQLite databases are opened with `mode=ro`. Message content, code, file names and sign-in data are never read.
+Sightglass reads usage for **Claude Code**, **Codex** and **Cursor** from their local files, **only after you allow it, per tool**. On each tool's card in the AI views it asks once: "Read *tool*'s usage files on this Mac to show its limits and token counts? Nothing is sent anywhere.", with **Not now** and **Allow**. Until you allow it, the card shows a dash ("Not read yet") and none of that tool's files are opened; Sightglass only checks whether the tool's folders or app exist. After **Not now** the card shows a dash and "Reading its files is off · Settings › Privacy". The answer can be changed in Settings › Privacy › **Coding tools** (**Read *tool*'s usage files**), and is stored under `ai.localFiles.<tool>.v1`. The Codex live-limits read and Claude Code's relayed limits are part of that tool's reading, so they also wait for the answer. `sightglass ai usage` reads the files when you run it.
+
+Reading is read-only: files are only opened for reading, and Cursor's SQLite databases are opened with `mode=ro`. Message content, code, file names and sign-in data are never read.
 
 | Tool | Files read | Fields read | Never read |
 |---|---|---|---|
@@ -109,7 +116,7 @@ Claude Code and Codex are counted as messages with input, output, cache-write an
 
 ## Live limits
 
-Each tool's exact plan limits come from its own source. Both switches are labelled **Live limits** on the tool's card and are off by default.
+Each tool's exact plan limits come from its own source. Both switches are labelled **Live limits** on the tool's card, are also in Settings › Privacy › **Coding tools** (**Claude Code live limits**, **Codex live limits**), and are off by default.
 
 ### Claude Code: adds Sightglass as its status line
 
@@ -130,7 +137,7 @@ Cursor has no command or local file that reports its limits, so there is no Live
 
 ## Provider status pages
 
-Off by default. Turning on **Provider status** in the AI panel or area reads the public Statuspage summary (`…/api/v2/summary.json`) of each known provider every 5 minutes:
+Off by default. Turning on **Provider status** in the AI panel or area (or **AI provider status pages** in Settings › Privacy › Connections or on the first-run screen, the same stored value) reads the public Statuspage summary (`…/api/v2/summary.json`) of each known provider every 5 minutes:
 
 | Provider | Status page |
 |---|---|
@@ -143,7 +150,11 @@ Each shows its overall indicator, open incidents and components not operational.
 
 On the command line no page is contacted unless named: `sightglass ai status --provider anthropic` (ids: `anthropic`, `openai`, `cursor`, `github`; repeatable).
 
-**Note on Settings.** Settings › Privacy › **Connections** lists **AI provider status pages** and **Coding-tool limits** with their own switches. At 629f15d those two rows are not yet connected to the switches above: the switches that take effect are **Provider status** and the **Live limits** switches in the AI views. See [[Privacy and permissions]].
+**One switch per connection.** Settings › Privacy › **Connections** lists **AI provider status pages** and **Codex live limits**. Each is the same stored value as the switch in the AI views (`ai.providerStatus.on.v1`, `ai.codexCLI.on.v1`), so changing either place changes both. See [[Privacy and permissions]].
+
+## In the menu bar
+
+The **AI** menu bar item (off by default) shows the **AI usage** figure: the used share of the coding-tool limit nearest to running out (`AI 81%`, amber from 75%, red from 90%), when one is known, was read in the last 15 minutes and has not reset; else the number of running coding agents (`AI 2`); else the glyph alone. It takes the limit from the AI views' latest read: the menu bar does not start the AI module, since that would probe model servers every 5 seconds. See [[Menu bar]].
 
 ## Agents
 

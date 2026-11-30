@@ -1,6 +1,11 @@
 # Panel: AI
 
-The AI panel shows your coding tools' plan limits, local model servers, the agents running now and, if you switch it on, the AI providers' status pages. Model servers and limit files are read only while this panel or the AI area of the main window is open. See [[AI]] for the main window's AI area and the full list of what is read.
+The AI panel shows your coding tools' plan limits, local model servers, the agents running now and, if you switch it on, the AI providers' status pages. Model servers and limit files (of the tools you allowed) are read only while this panel or the AI area of the main window is open. See [[AI]] for the main window's AI area and the full list of what is read.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-ai-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-ai-light.jpg" width="420" alt="The AI panel">
+</picture>
 
 ## Layout
 
@@ -18,6 +23,8 @@ The AI panel has no optional sections: it cannot be rearranged in Settings. From
 
 One card per installed tool (Claude Code, Codex, Cursor). "No coding tool found" when none is installed.
 
+Until you allow Sightglass to read a tool's files, its card shows a dash ring, "Not read yet" and the question "Read *tool*'s usage files on this Mac to show its limits and token counts? Nothing is sent anywhere.", with **Not now** and **Allow**. None of that tool's files are opened before **Allow**. After **Not now** the card keeps the dash and says "Reading its files is off · Settings › Privacy"; the answer can be changed in Settings › Privacy › **Coding tools**. See [[Privacy and permissions]]. Once allowed, the card shows:
+
 - A small ring with the first limit window's used share, the tool's name and a chip naming where the figures came from: **Live** (Claude Code's status line), **CLI** (Codex's own command), **Local files**, **Estimate** (usage logs) or **Sign-in**.
 - The main figure is the countdown to the first current window's reset.
 - A **Week** bar when the tool has a weekly window.
@@ -27,7 +34,7 @@ One card per installed tool (Claude Code, Codex, Cursor). "No coding tool found"
 
 ### Live limits
 
-Each tool's own switch, off by default:
+Each tool's own switch, off by default. The same switches are in Settings › Privacy › Coding tools, and Codex's is also **Codex live limits** in Settings › Privacy › Connections; each place changes the same value.
 
 | Tool | What the switch does |
 |---|---|
@@ -49,7 +56,7 @@ Each coding-agent owner running now (Claude Code, Codex, Gemini CLI, Cursor Agen
 
 ## Provider status
 
-A switch in the title, off by default. While on, the providers' public status pages are read every 5 minutes; no page is contacted while it is off. Providers: Anthropic, OpenAI, Cursor, GitHub (Copilot). Each row shows the provider's current status; one that needs attention is tinted amber. **Notify on incidents** (on by default once status is on) posts a notification for each new incident ([[Alerts and notifications]]).
+A switch in the title, off by default; the same stored value as **AI provider status pages** in Settings › Privacy › Connections and on the first-run screen. While on, the providers' public status pages are read every 5 minutes; no page is contacted while it is off. Providers: Anthropic, OpenAI, Cursor, GitHub (Copilot). Each row shows the provider's current status; one that needs attention is tinted amber. **Notify on incidents** (on by default once status is on) posts a notification for each new incident ([[Alerts and notifications]]).
 
 ## Figures
 

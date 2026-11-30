@@ -2,6 +2,11 @@
 
 The first five minutes with Sightglass: the first-run screen, the menu bar item, panels and pinning, the main window, Lens and Search, and where Settings is. It assumes the app is installed; if not, see [[Installation]].
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/hero-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/hero-light.jpg" width="720" alt="Sightglass in the menu bar with its This Mac panel open">
+</picture>
+
 ## 1. The first-run screen
 
 The first time Sightglass starts, it shows one screen and never again (closing the window counts as done too). It has three parts:
@@ -9,7 +14,7 @@ The first time Sightglass starts, it shows one screen and never again (closing t
 | Part | What it does |
 |---|---|
 | **Menu bar** | One switch per menu bar item. **This Mac** (the combined item) is on; the module items (CPU, Memory, Network, Disk, Power and heat) are off. Below them, **Glyph only** draws the combined item as the Sightglass glyph alone, for a crowded menu bar. |
-| **Connections** | Every connection Sightglass can make to another machine, each with its switch: **Check for updates** (on: `api.github.com`, once a day), **Public address lookup**, **AI provider status pages** and **Coding-tool limits** (all off). |
+| **Connections** | Every connection Sightglass can make to another machine, each with its switch: **Check for updates** (on: `api.github.com`, once a day), **Public address lookup**, **AI provider status pages** and **Codex live limits** (all off). Each is the same switch as the one beside the feature (the Network area, the AI views). |
 | **Start** | Closes the screen (Return does the same). |
 
 Everything here can be changed later in Settings. The app asks for permissions (Location for the Wi-Fi network name, Notifications for alerts) only when a feature first needs one, never at launch.
@@ -27,7 +32,7 @@ A reading Sightglass cannot trust is drawn as a dash or an empty track, never as
 
 Every part of this is configurable: which cells, their styles, labels, colour, spacing, and separate items per module. See [[Menu bar]].
 
-If you cannot see the item, your menu bar may be full and macOS may have hidden it behind the notch. See [[Troubleshooting and FAQ]].
+If you cannot see the item, your menu bar may be full and macOS may have hidden it behind the notch, or Sightglass may be turned off under System Settings › Menu Bar › Allow in the Menu Bar. When every Sightglass item is hidden five seconds after launch, a small window says how to bring it back, with **Done** and **Open Menu Bar Settings** (shown once). See [[Troubleshooting and FAQ]].
 
 ## 3. Opening a panel
 
@@ -46,7 +51,7 @@ Click the **pin** in a module panel's header ("Keep this panel open as a floatin
 - can be moved by dragging its background;
 - comes back where you left it the next time Sightglass starts.
 
-Click the pin again ("Unpin: close this floating panel when you click elsewhere") to make it an ordinary panel. Closing a pinned panel (Esc, or clicking its item) unpins it, and it is not reopened at the next launch. The **This Mac** panel has no pin button at 629f15d; module panels do.
+Click the pin again ("Unpin: close this floating panel when you click elsewhere") to make it an ordinary panel. Closing a pinned panel (Esc, or clicking its item) unpins it, and it is not reopened at the next launch. The **This Mac** panel has no pin button at df6fc92; module panels do.
 
 ## 5. The main window
 
@@ -69,7 +74,7 @@ Two system-wide shortcuts are registered when Sightglass starts (in `AppDelegate
 
 Search also opens with **⌘K** inside the main window and from the item's right-click menu › **Search…**.
 
-If another app already holds one of these combinations, macOS refuses it and the shortcut does nothing. At 629f15d Settings has no control for changing them. See [[Keyboard shortcuts]].
+Both can be changed in Settings › General › **Shortcuts**: click the combination and type a new one that includes ⌘, ⌥ or ⌃ (Esc cancels, **Reset** restores the default). If another app already holds a combination, macOS refuses it; Settings says "In use by another app" and the previous combination keeps working. See [[Keyboard shortcuts]].
 
 ## 7. Settings
 
@@ -77,7 +82,7 @@ Open Settings from the item's right-click menu › **Settings…**, the gear in 
 
 Worth a look in the first five minutes:
 
-- **General › Open at login** to start Sightglass with your Mac (off by default).
+- **General › Open at login** to start Sightglass with your Mac (off by default), and **General › Shortcuts** for the Search and Lens shortcuts.
 - **Menu bar** to choose the items and how they are drawn, with a live preview.
 - **Performance** for the performance mode. **Efficient** (the default) reads what the menu bar shows and little else until a panel opens; **Balanced** and **Detailed** read more and record finer history. See [[Performance modes and own cost]].
 

@@ -1,6 +1,11 @@
 # Alerts and notifications
 
-Sightglass posts three kinds of notification: alert rules you set (a figure above or below a threshold for a while), critical findings from Insights, and provider incidents from the AI panel's provider status. This page covers the alert rules and how to edit them, replaying them over recorded history (in the app and with `sightglass alerts`), each kind of notification, and the Notifications permission. As of commit 629f15d (v0.1.0-beta.2).
+Sightglass posts three kinds of notification: alert rules you set (a figure above or below a threshold for a while), critical findings from Insights, and provider incidents from the AI panel's provider status. This page covers the alert rules and how to edit them, replaying them over recorded history (in the app and with `sightglass alerts`), each kind of notification, and the Notifications permission. As of commit df6fc92 on `main` (after v0.1.0-beta.2).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-alerts-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-alerts-light.jpg" width="720" alt="The Alerts area">
+</picture>
 
 ## Alert rules
 
@@ -52,7 +57,7 @@ In the main window, **Alerts** (⌘9; see [[Main window]]):
 - The **Editor**: a name; **When** (the subject); **is** above or below, the threshold and its unit; **for at least** (1 to 240 minutes); **Then** "notify, and mark it on the Timeline"; **But not** **between** (quiet hours, 22:00–07:00 when first ticked, adjustable by the hour); **At most every** (15 minutes to 24 hours, in 15-minute steps). **Save and replay** saves the rule and replays it; **Delete** removes it.
 - **Notification preview** shows how the notification will look, using the last firing in the replay, or the rule itself when it would not have fired.
 
-At 629f15d a firing only posts a notification. Despite the editor's "Then" line, nothing is marked on the Timeline: its events are app launches, thermal-state changes, clock changes and CPU spikes.
+Each firing posts a notification and writes an **alert** marker into the recorded history, at the time it fired, named by the notification's title. The Timeline draws it with its other events (app launches, thermal-state changes, clock changes, CPU spikes and findings). No marker is written when history recording is off.
 
 The rules are kept in the app's defaults (`alerts.rules`), so they travel with the settings export ([Receipts, Share and Export](Receipts-Share-and-Export)).
 

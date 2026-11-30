@@ -2,6 +2,11 @@
 
 What Sightglass shows about development work on the Mac: git worktrees, coding-agent sessions, containers, listening ports, units of work (builds, tests, installs), and package managers, caches and toolchains with their clean-up. Everything here is read-only except the few actions listed under each section, and every action that changes something is shown in full and needs a confirmation first.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-developer-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-developer-light.jpg" width="720" alt="The Developer area">
+</picture>
+
 In the app these live in the main window's **Work** group: **Developer** (⌘5) and **Packages** (⌘6), and in the [Developer panel](Panel-Developer). On the command line they are `sightglass worktrees`, `agents`, `containers`, `units`, `ports`, `deps`, `caches` and `toolchains` (see [[Command-line tool]]). The code is in [`Sources/SightglassDeveloper`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassDeveloper) and [`Sources/SightglassPackages`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassPackages).
 
 ## When it reads
@@ -24,7 +29,7 @@ The package scan (Packages area) runs when the area opens and when you press **R
 
 Repositories are found two ways:
 
-1. **Scanned folders.** The app scans `~/Developer`, up to three levels down. Hidden folders and folders named `node_modules`, `Library`, `Pods`, `DerivedData`, `vendor`, `target`, `build` and `dist` are not entered, and the walk stops after 20,000 folders. At 629f15d the app has no setting to change this folder (the empty-state text mentions Settings, but no such setting exists yet).
+1. **Scanned folders.** The app scans the folders listed in Settings › General › **Scan folders** (`~/Developer` by default), up to three levels down. Hidden folders and folders named `node_modules`, `Library`, `Pods`, `DerivedData`, `vendor`, `target`, `build` and `dist` are not entered, and the walk stops after 20,000 folders. **Add…** adds folders, the minus button removes one, and **Default** goes back to `~/Developer` alone. The list is read before every scan, so a change applies without a restart. With no folders, worktrees are found only from running processes and dependency folders are not searched. The same list is where the Packages area looks for dependency folders. Key: `developer.scanFolders` (the home folder stored as `~`, so an exported list works on another Mac).
 2. **Running processes.** The working directory of every readable process is checked; if it is inside a git worktree, that repository is added. A repository whose top folder is your home folder (a dot-files repository) is skipped, and so are Homebrew and MacPorts checkouts (`/opt/homebrew`, `/usr/local/Homebrew`, `/opt/local`).
 
 For each repository found, every worktree listed by `git worktree list` is shown, main worktree first. The command line adds `--folder <path>` (repeatable, three levels down), the current directory, and `--exclude <path>` (never read repositories or worktrees inside that folder).
@@ -138,7 +143,7 @@ A unit of work is a build, test run, install, image pull, simulator session or a
 | Simulator | the iOS Simulator app and its devices (heuristic) |
 | Agent session | from the agent table above |
 
-Matches on a generic name or an inferred boundary are recorded as heuristics (not certain). The **Builds, tests and installs** section in the **Developer** area lists running units and, for finished ones, a card with Duration, Core-time, Peak memory, Energy, Written and Processes, and the duration of the previous similar run beside "This run". Costs are summed from recorded history; see [Receipts, Share and Export](Receipts-Share-and-Export). On the command line, `sightglass units --duration <s>` watches for that long (default 10 s).
+Matches on a generic name or an inferred boundary are recorded as heuristics (not certain). The **Builds, tests and installs** section in the **Developer** area lists running units and, for finished ones, a receipt card with the figures recorded in history (Duration, Core time, Peak memory, Energy, Transferred, Written) beside the previous similar run. Costs are summed from recorded history; see [Receipts, Share and Export](Receipts-Share-and-Export). On the command line, `sightglass units --duration <s>` watches for that long (default 10 s).
 
 ## Packages and toolchains
 
@@ -176,7 +181,7 @@ Requirements are set in [docs/PRD.md §18 item 14](https://github.com/lvlohammad
 
 **How it works in the app.** Tick caches or dependency folders, press **Clean selected (<size>)…**, and a confirmation lists each exact command or each path, any item skipped with its reason, and the expected space freed. Nothing runs until you confirm, and right before running every guard is checked again. The command line (`sightglass caches`) only prints the commands; it never runs them.
 
-**Shared caches are cleaned only through the tool's own command.** These are the commands offered at 629f15d:
+**Shared caches are cleaned only through the tool's own command.** These are the commands offered at df6fc92:
 
 | Cache | Command | Effect (as shown) |
 |---|---|---|
@@ -214,7 +219,20 @@ Removal moves the folder to the Trash. Links are never followed.
 
 **What it will never delete:** your source files, lockfiles or manifests, anything outside the listed folder, anything reached through a symbolic link, anything outside the selected root, and anything on another volume. It never runs a clean-up on its own: every command and every move to the Trash follows a confirmation you gave.
 
-**Toolchains** are listed with their version, whether they are the default, size and last use. The **Suggestions** section can point out **Dependency folders unused for 90 days** and **Toolchains unused for 90 days, not the default** (both switches on by default). The app does not remove toolchains at 629f15d.
+**Toolchains** are listed with their version, whether they are the default, size and last use. The **Suggestions** section can point out **Dependency folders unused for 90 days** and **Toolchains unused for 90 days, not the default** (both switches on by default).
+
+A toolchain can be uninstalled only through its manager's own command, and never the default one. Each toolchain row has a checkbox and shows that command, or "no uninstall command" when there is none. Ticking rows shows **Uninstall selected…**; the same confirmation card as for caches follows, titled "Uninstall *name*?" (or "Uninstall *n* toolchains?") with an **Uninstall** button, and nothing runs before you confirm. A toolchain whose executable is running is blocked. The commands offered:
+
+| Manager | Command |
+|---|---|
+| fnm | `fnm uninstall <version>` |
+| mise (Node) | `mise uninstall node@<version>` |
+| asdf (Node) | `asdf uninstall nodejs <version>` |
+| pyenv | `pyenv uninstall -f <version>` |
+| rbenv | `rbenv uninstall -f <version>` |
+| rustup | `rustup toolchain uninstall <name>` |
+
+A command is offered only when the manager's executable is found. Other managers (nvm, Volta, rvm, uv and the rest) get no command.
 
 ## Related pages
 

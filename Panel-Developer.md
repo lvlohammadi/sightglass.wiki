@@ -2,6 +2,11 @@
 
 The Developer panel lists the coding agents running now, your Git worktrees, containers and listening ports, with a few actions that always ask first. It is the short form of the Developer area in the main window; see [[Developer tools]] for the full view and how each source is read.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-developer-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-developer-light.jpg" width="420" alt="The Developer panel">
+</picture>
+
 ## Layout
 
 The Developer panel has no optional sections: it cannot be rearranged in Settings. From top to bottom:

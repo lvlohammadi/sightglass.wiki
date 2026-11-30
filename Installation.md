@@ -1,6 +1,11 @@
 # Installation
 
-How to install Sightglass with Homebrew, from a release zip or from source, how to update, and how to remove the app and every file it keeps. Everything here is true of `main` at 629f15d and the v0.1.0-beta.2 pre-release.
+How to install Sightglass with Homebrew, from a release zip or from source, how to update, and how to remove the app and every file it keeps. Everything here is true of `main` at df6fc92 and the v0.1.0-beta.2 pre-release.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/hero-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/hero-light.jpg" width="720" alt="Sightglass in the menu bar with its This Mac panel open">
+</picture>
 
 ## Requirements
 
@@ -16,7 +21,7 @@ How to install Sightglass with Homebrew, from a release zip or from source, how 
 brew install lvlohammadi/tap/sightglass
 ```
 
-The formula lives in the tap [lvlohammadi/homebrew-tap](https://github.com/lvlohammadi/homebrew-tap) (a copy is kept in the repository as [`Packaging/sightglass.rb`](https://github.com/lvlohammadi/sightglass/blob/main/Packaging/sightglass.rb)). It downloads the tagged source of the current release (v0.1.0-beta.2), builds it with `scripts/make-app.sh --disable-sandbox --no-launch` (about two minutes), installs `Sightglass.app` in its keg and links `sightglass` into Homebrew's `bin`. Homebrew trusts that one formula when you install it by its full name.
+The formula is published in the tap [lvlohammadi/homebrew-tap](https://github.com/lvlohammadi/homebrew-tap). Its one source is [`Packaging/sightglass.rb`](https://github.com/lvlohammadi/sightglass/blob/main/Packaging/sightglass.rb) in the repository; the tap's `Formula/sightglass.rb` is an unchanged copy of it (see [[Release process]]). It downloads the tagged source of the current release (v0.1.0-beta.2), builds it with `scripts/make-app.sh --disable-sandbox --no-launch` (about two minutes), installs `Sightglass.app` in its keg and links `sightglass` into Homebrew's `bin`. Homebrew trusts that one formula when you install it by its full name.
 
 | What | Where |
 |---|---|
@@ -29,19 +34,22 @@ To find the app in Launchpad and Spotlight, link it into Applications:
 ln -sf "$(brew --prefix)/opt/sightglass/Sightglass.app" /Applications/Sightglass.app
 ```
 
+This is a symbolic link into Homebrew's Cellar, not a copy. Because it goes through `opt/sightglass`, it follows `brew upgrade` to the new version. After `brew uninstall sightglass` it points at nothing; remove it with `rm /Applications/Sightglass.app`.
+
 A copy built on your Mac carries no quarantine flag, so it opens without the approval described below. It is a formula, not a cask, for that reason: Sightglass is signed ad hoc and not notarised, and since Homebrew 5 a cask of the prebuilt zip would arrive quarantined.
 
 Verified on 2026-11-29 from the public tap: install, `brew test`, `brew audit --strict` and `brew style` all pass.
 
 ## From a release zip
 
-Releases are on the [releases page](https://github.com/lvlohammadi/sightglass/releases). The current one is the pre-release **v0.1.0-beta.2** (2026-11-29), with three files:
+Releases are on the [releases page](https://github.com/lvlohammadi/sightglass/releases). The current one is the pre-release **v0.1.0-beta.2** (2026-11-29), with two files:
 
 | File | What it is |
 |---|---|
 | `Sightglass-0.1.0-beta.2.zip` | The app, `Sightglass.app`, zipped with `ditto` so its signature survives |
-| `Sightglass-0.1.0-beta.2-dSYMs.zip` | Debug symbols, for reading crash reports. You do not need it to run the app |
-| `SHA256SUMS.txt` | SHA-256 checksums of the two zips |
+| `SHA256SUMS.txt` | The SHA-256 checksum of the zip |
+
+Releases no longer carry a `-dSYMs.zip` of debug symbols: it held the build machine's home path, so it was removed from both pre-releases.
 
 ### Fastest: with curl
 
@@ -65,19 +73,19 @@ It prints `Sightglass-0.1.0-beta.2.zip: OK` when the zip matches. You can also c
 
 ### Install and open it the first time
 
-Sightglass is signed **ad hoc** and is **not notarised**: the project has no Apple Developer ID, by choice. macOS therefore cannot vouch for a downloaded copy, and the first open needs your approval once per downloaded version.
+Sightglass is signed **ad hoc** and is **not notarised**, because the project has no paid Apple Developer membership. macOS therefore cannot vouch for a copy downloaded in a browser, and the first open needs your approval once per downloaded version.
 
 1. Open the zip and move **Sightglass** to your Applications folder.
-2. Open Sightglass. macOS says it could not verify the app. Click **Done**.
-3. Open **System Settings › Privacy & Security**, scroll down to the message about Sightglass, click **Open Anyway**, and confirm with your password or Touch ID.
+2. Open Sightglass. On macOS 15 and later macOS shows "“Sightglass” Not Opened" ("Apple could not verify “Sightglass” is free of malware…"). Click **Done**, not **Move to Bin**.
+3. Open **System Settings › Privacy & Security** and scroll down to **Security**, where it says "“Sightglass” was blocked to protect your Mac." Click **Open Anyway**, confirm with your password or Touch ID, then click **Open Anyway** again in the dialog that follows.
 
-If you prefer Terminal, removing the quarantine attribute has the same effect as step 3:
+If you prefer Terminal, removing the quarantine attribute (the download flag) has the same effect as step 3. Do it only for a copy whose zip you checked against `SHA256SUMS.txt`:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Sightglass.app
 ```
 
-Then open the app normally. On the first launch you see one screen, then the app lives in the menu bar; see [[Quick start]].
+Then open the app normally. If macOS says the app "is damaged and can’t be opened", or step 3 does not work, see [macOS says the app is damaged, cannot be opened, or could not be verified](Troubleshooting-and-FAQ#macos-says-the-app-is-damaged-cannot-be-opened-or-could-not-be-verified). On the first launch you see one screen, then the app lives in the menu bar; see [[Quick start]].
 
 Because every build has its own ad-hoc identity, macOS may ask again for permissions (such as Location, used only for the Wi-Fi network name) after you install a new version. See [[Troubleshooting and FAQ]].
 
@@ -110,7 +118,7 @@ To build a specific release, run `git checkout v0.1.0-beta.2` after `cd sightgla
    | `Contents/Resources/LICENSE` | The licence |
    | `Contents/Info.plist` | Filled from `Packaging/Info.plist` with the version, build number and commit |
 
-3. Writes debug symbols to `build/dSYMs/` and strips them from the binaries.
+3. Writes debug symbols to `build/dSYMs/` for local use and strips them from the binaries. Source paths compiled into the binaries are mapped to `Sources/…` with `-file-prefix-map`, so they do not carry the build folder's location.
 4. Adds the app icon and compiles the String Catalog when it can (see the next section).
 5. Signs everything ad hoc with the hardened runtime and checks the signature, the single entitlement (Location) and the Info.plist keys.
 6. **Launches the built app once** for five seconds (with `--no-single-instance --no-history`, so it neither touches a running copy nor writes history), then quits it. This step needs a logged-in desktop session. To skip it, run `scripts/make-app.sh --no-launch` instead of `make app`.
@@ -128,7 +136,7 @@ The app works the same either way. Two build steps depend on tools that only Xco
 | App icon | `actool` compiles `Packaging/AppIcon.icon` into `Assets.car` (the layered icon with light, dark and tinted appearances) and `AppIcon.icns` | `Packaging/flatten-icon.swift` draws a flat `AppIcon.icns` of the light appearance |
 | String Catalog | `xcstringstool` compiles `Localizable.xcstrings` into `<lang>.lproj` folders in the bundle | Not compiled; the English text in the code is shown |
 
-At 629f15d the String Catalog contains English only, so the text you see is the same in both cases.
+At df6fc92 the String Catalog contains English only, so the text you see is the same in both cases.
 
 ## Updating
 
@@ -159,7 +167,7 @@ Your settings and recorded history are kept across updates: they live outside th
 1. **Before deleting the app**, undo what Sightglass set up outside its own files, if you turned any of it on:
    - **Optional helper**: if you installed it, open Settings › Privacy › Privileged helper and click **Remove…** (macOS asks for an administrator password). The remove script is inside the app bundle, so do this first. By hand: `sudo "/Applications/Sightglass.app/Contents/Resources/helper/remove-helper.sh"`. See [[Optional helper]].
    - **Start at login**: turn off **Open at Login** in the menu bar item's right-click menu (or **Open at login** in Settings › General).
-   - **Claude Code live limits**: if you turned on **Live limits** for Claude Code in the AI panel, turn it off there. It added Sightglass as the `statusLine` in `~/.claude/settings.json`; turning the switch off removes only that entry.
+   - **Claude Code live limits**: if you turned on **Live limits** for Claude Code (in the AI panel or Settings › Privacy › Coding tools), turn it off there. It added Sightglass as the `statusLine` in `~/.claude/settings.json`; turning the switch off removes only that entry.
 2. **Quit** Sightglass: right-click its menu bar item › **Quit Sightglass**.
 3. **Delete the app**: move `/Applications/Sightglass.app` to the Bin.
 4. **Delete the files it keeps:**
@@ -174,10 +182,11 @@ Your settings and recorded history are kept across updates: they live outside th
    | Recorded history (SQLite) | `~/Library/Application Support/Sightglass/history.sqlite`, with its `history.sqlite-wal` and `history.sqlite-shm` |
    | A damaged history file, if one was ever found and moved aside | `~/Library/Application Support/Sightglass/history.damaged.sqlite` (and its `-wal`, `-shm`) |
    | Single-instance lock | `~/Library/Application Support/Sightglass/instance.lock` (a copy with another bundle identifier uses `instance-<identifier>.lock`) |
+   | Per-app and per-site network traffic totals (written while history recording is on) | `~/Library/Application Support/Sightglass/network-traffic.json` |
    | Claude Code limits relayed by the status line (only if Live limits was on) | `~/Library/Application Support/Sightglass/claude-rate-limits.json` |
    | Every setting, window position, pinned panel, first-run flag and last update check | The defaults domain `io.github.lvlohammadi.sightglass` (`defaults delete` removes it) |
 
    Files you saved yourself (settings exports, shared PNG or JSON, Timeline exports) stay wherever you saved them.
-5. **Homebrew**: `brew uninstall sightglass`, then remove the link in Applications if you made one.
+5. **Homebrew**: `brew uninstall sightglass`, then remove the link in Applications if you made one (`rm /Applications/Sightglass.app`).
 
 macOS keeps its own record of the permissions you gave (Location, Notifications); those are listed and changed in System Settings, not in Sightglass's files.

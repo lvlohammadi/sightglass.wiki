@@ -1,6 +1,16 @@
 # History and Rewind
 
-Sightglass keeps two kinds of history: the last hour in memory, and up to a year on disk in a SQLite file it records while it runs. This page covers what is recorded, how long it is kept and how large the file may grow, how history appears in every panel and the Timeline, Rewind, per-process history, the `history` command and the History settings. Everything here is as of commit 629f15d (v0.1.0-beta.2).
+Sightglass keeps two kinds of history: the last hour in memory, and up to a year on disk in a SQLite file it records while it runs. This page covers what is recorded, how long it is kept and how large the file may grow, how history appears in every panel and the Timeline, Rewind, per-process history, the `history` command and the History settings. Everything here is as of commit df6fc92 on `main` (after v0.1.0-beta.2).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-timeline-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-timeline-light.jpg" width="720" alt="The Timeline area">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-rewind-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-rewind-light.jpg" width="420" alt="Rewind">
+</picture>
 
 ## The hour in memory
 
@@ -13,10 +23,10 @@ A panel's **Live** and **1 h** ranges come from this hour. Longer ranges come fr
 The recorder writes every snapshot the sampler publishes, in its own task at utility priority. It starts at launch (unless the app is started with `--no-history`) and records:
 
 - **System vitals**: CPU total, user and system, each core, memory used and its parts (app, wired, compressed, cached), swap, memory pressure, network in and out, disk read and write, GPU use and GPU memory, system power (as energy), battery charge, CPU and GPU temperature, thermal pressure, free and total space on the startup disk, the fastest fan, whether the Mac has a network connection, whether it runs on battery, and Sightglass's own CPU, memory and energy.
-- **Per owner** (app, agent session, container runtime, model server): CPU time, energy, disk read, disk write and memory. The engine reports one combined network rate per owner, and only sometimes, so **no per-owner network traffic is stored**.
+- **Per owner** (app, agent session, container runtime, model server): CPU time, energy, disk read, disk write and memory, from the engine's snapshots. Network bytes received and sent per owner are written separately, once a minute, from the network module's per-app traffic (your own processes' flows only; see [[Network]]).
 - **Per worktree**: CPU time, energy and memory, with processes outside any worktree as their own slice.
 - **Per process**: CPU time and memory for the busiest processes (see [Per-process history](#per-process-history)).
-- **Markers**: app launches, thermal-state changes, CPU spikes (a sample at 80% or more of all cores and at least 40 points above the average of the previous 60 samples; at most one a minute) and wall-clock changes.
+- **Markers**: app launches, thermal-state changes, CPU spikes (a sample at 80% or more of all cores and at least 40 points above the average of the previous 60 samples; at most one a minute), wall-clock changes and alert firings ([[Alerts and notifications]]).
 - **Gaps**: stretches with no samples, with the reason (asleep, paused, not running, sampling stalled, clock moved forward). Graphs leave a gap empty and never join across it.
 
 How finely a series is recorded depends on how often the engine reads it, which the performance mode decides ([[Performance modes and own cost]]):
@@ -86,6 +96,8 @@ Rewind replays the last hour of recorded history. It is in the combined panel's 
 | **Step back** / **Step forward** | One recorded frame back or forward, and pauses |
 | The track | Click or drag to jump to that point of the hour |
 
+While the control has keyboard focus (click it or Tab to it), Space plays and pauses (with nothing loaded it loads the hour first) and ← and → step one recorded frame, paused.
+
 While it plays it shows the clock time of the playhead and how far it is from the end, then the machine at that moment: **CPU**, **Memory**, **Power**, **Down** (download rate) and the three busiest owners by CPU. A moment with nothing recorded shows a dash; an hour with no history shows "No history recorded yet".
 
 Rewind reads history a page (five minutes) at a time, never one query per frame, and its 10 Hz pacing task exists only while it plays, so a stopped Rewind costs nothing. Closing the panel or leaving the Timeline stops it.
@@ -127,6 +139,6 @@ Settings › **History** › **On disk**:
 
 "Changes apply at the next launch." Both are read when the recorder starts.
 
-Moving **Keep** to or from 7 days changes the file's tier widths (the fourth tier is added or removed). At the next launch the store finds widths it does not expect, moves the existing file aside as `history.damaged.sqlite` and starts a new one, so the history recorded until then is no longer shown. Switching between 30, 90 and 365 days keeps the widths and the file.
+Moving **Keep** to or from 7 days changes the file's tier widths (the fourth tier is added or removed). At the next launch the store moves the existing rows to the new tiers in one transaction instead of starting a new file: a width that stays only changes its tier number, a width that goes is summed into the next coarser one, and rows of a width coarser than every new tier (data older than the shorter retention keeps) are dropped, as that retention would drop them. Switching between 30, 90 and 365 days keeps the widths and the file.
 
 The history file is not part of the settings export ([Receipts, Share and Export](Receipts-Share-and-Export)). See also [[Settings reference]] and [[Privacy and permissions]]: the file stays on this Mac.

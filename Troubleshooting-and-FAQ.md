@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-Problems people meet with Sightglass 0.1.0-beta.2 and `main` at 629f15d, what causes them and what to do. At the end: where to find diagnostic information, how to reset settings, and how to report a bug.
+Problems people meet with Sightglass 0.1.0-beta.2 and `main` at df6fc92, what causes them and what to do. At the end: where to find diagnostic information, how to reset settings, and how to report a bug.
 
 ## The menu bar item does not appear
 
@@ -10,7 +10,9 @@ macOS decides what the menu bar shows. Check, in this order:
 2. **A full menu bar.** On a Mac with a notch, macOS hides items that do not fit behind it, or behind its overflow control. Hold ⌘ and drag other items aside, or make Sightglass narrower in Settings › Menu bar: turn on **Glyph only**, keep **Group** on, choose the **Tight** gap, or turn module items off. See [[Menu bar]].
 3. **Is it running?** Launching it again (from Finder or Spotlight) opens its main window if it is running.
 
-Sightglass does not detect a hidden item by itself at 629f15d. To reach its panels while the item is hidden, launch it with a panel open:
+Five seconds after launch Sightglass checks its status items once. If every one of them is hidden (a visible one is still a way back in), it shows a small window, "Sightglass is hidden from the menu bar", with three steps (open System Settings › Menu Bar; under Allow in the Menu Bar, turn on Sightglass; if the menu bar is full, hold ⌘ and drag other items aside) and two buttons, **Done** and **Open Menu Bar Settings**. It is shown only once (the defaults key `menuBarGuide.shown`); delete that key to see it again.
+
+To reach its panels while the item is hidden, launch it with a panel open:
 
 ```bash
 open /Applications/Sightglass.app --args --open cpu
@@ -24,14 +26,29 @@ To see what macOS reports about each status item, quit Sightglass and start it f
 /Applications/Sightglass.app/Contents/MacOS/Sightglass --debug-status
 ```
 
-## "macOS could not verify" Sightglass on first open
+## macOS says the app is damaged, cannot be opened, or could not be verified
 
-Expected for a downloaded copy. Releases are signed ad hoc and not notarised (the project has no Apple Developer ID, by choice), so macOS cannot check the app. Approve it once per downloaded version:
+Expected for a copy downloaded in a browser. Releases are signed ad hoc and not notarised, because the project has no paid Apple Developer membership, so Gatekeeper cannot check the app. A browser marks the download with a quarantine flag, and on the first open macOS shows one of these:
 
-1. Click **Done** in the message.
-2. Open **System Settings › Privacy & Security**, scroll to the message about Sightglass, click **Open Anyway** and confirm.
+- On macOS 15 and later, including macOS 27, for a quarantined ad-hoc app: **“Sightglass” Not Opened**, "Apple could not verify “Sightglass” is free of malware that may harm your Mac or compromise your privacy.", with **Done** and **Move to Bin**.
+- On some downloads, or when the quarantined copy's signature is broken (for example, the zip was unpacked with a tool that drops extended attributes): "“Sightglass” is damaged and can’t be opened. You should move it to the Bin."
 
-Or remove the quarantine attribute: `xattr -dr com.apple.quarantine /Applications/Sightglass.app`. Check the download against `SHA256SUMS.txt` first if you like. A copy you build yourself (`make app`) opens without this step. See [[Installation]].
+Click **Done** (not **Move to Bin**), then approve it once per downloaded version:
+
+1. Open **System Settings › Privacy & Security**.
+2. Scroll down to **Security**, where it says "“Sightglass” was blocked to protect your Mac."
+3. Click **Open Anyway** and confirm with your password or Touch ID.
+4. In the dialog that follows, click **Open Anyway** again.
+
+If that does not work, remove the download flag in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Sightglass.app
+```
+
+This removes the quarantine attribute, the mark that tells Gatekeeper the app came from the internet, so macOS stops asking. Do it only for a copy whose zip you checked against `SHA256SUMS.txt` from the release page ([[Installation]] shows how). If the "damaged" message stays after that, unzip the release again with Finder or `ditto -x -k`, which keep the signature intact.
+
+A copy installed with Homebrew, built from source (`make app`), or downloaded with `curl` carries no quarantine flag and opens without any of this. See [[Installation]].
 
 ## macOS asks for permissions again after an update
 
@@ -62,13 +79,13 @@ Separately, the apps lists end with a **System (not readable)** remainder row: p
 
 ## Sightglass itself uses too much CPU
 
-Its own cost depends on what is open and on the performance mode. Measured on the owner's M3 Pro at 0b35681 for 0.1.0-beta.2 (`docs/overhead.md`):
+Its own cost depends on what is open and on the performance mode. Measured on my M3 Pro at 0b35681 for 0.1.0-beta.2 (`docs/overhead.md`):
 
 | What is open | CPU, share of one core | Footprint | Budget |
 |---|---|---|---|
 | Menu bar only, Efficient (default) | 0.21% | 21 MB | 0.5% |
 | Menu bar only, Balanced | 0.75% | 21 MB | — |
-| CPU panel, pinned and on screen | 3.45% | 44 MB | 2% (**over budget**) |
+| CPU panel, pinned and on screen | 3.45% | 44 MB | 2% (over in this run; later runs on a busy Mac gave 1.86% to 3.46%, so it is being re-measured) |
 | Main window (Overview) | 4.79% | 62 MB | 5% |
 
 What lowers it:
@@ -95,9 +112,19 @@ The command-line tool `sightglass` is a separate program and does not count as a
 
 ## Where are the logs?
 
-Sightglass writes no log file and no log messages at 629f15d. What exists:
+Sightglass logs errors and state changes (not measurements, app or process names, paths or addresses) to macOS's unified log, under the subsystem `io.github.lvlohammadi.sightglass`. Each part of the app has its own category: `app`, `engine`, `history`, `stores`, `menu-bar`, `settings`, `permissions`, `updates` and `helper` ([`Log.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassEngine/Core/Log.swift)). There is no log file of its own. To read it:
 
-- **Crash reports**: macOS writes them; open **Console › Crash Reports** and look for Sightglass. Each release ships a `…-dSYMs.zip` for reading them.
+```bash
+log show --predicate 'subsystem == "io.github.lvlohammadi.sightglass"' --last 1h
+```
+
+or open **Console**, start streaming, and search for the subsystem. Values that are not always safe are logged as private, so the system redacts them.
+
+**Settings › About › Copy diagnostics** puts on the clipboard what a bug report needs: the version, build and commit, the macOS version, the chip, the app's state (performance mode, menu bar items and refresh, Open at login, update check, privileged helper, refused shortcuts) and the app's log entries from the last hour of the running copy. Home-folder paths are shortened to `~`. Paste it into the issue.
+
+Other sources:
+
+- **Crash reports**: macOS writes them; open **Console › Crash Reports** and look for Sightglass, and attach the report to an issue. Releases do not publish debug symbols; a copy you build yourself has them in `build/dSYMs` (see [[Building from source and contributing]]).
 - **The command-line tool** for figures: `sightglass vitals --json`, `sightglass top --json` and `sightglass --version`. The tool is inside the app at `/Applications/Sightglass.app/Contents/Helpers/sightglass`. See [[Command-line tool]].
 - **`--debug-status`** for menu bar visibility (above).
 - **Settings › About** for the version, build number and commit.
@@ -116,7 +143,7 @@ Partial resets inside the app: Settings › Menu bar › **Reset styles** (menu 
 
 ## The Search or Lens shortcut does nothing
 
-Another app probably holds the same combination (⌃⌥⌘K or ⌃⌥⌘L); macOS gives it to whichever registered first, and Sightglass shows no message. At 629f15d there is no control to change the combinations. Search is still available from the item's right-click menu › **Search…** and with ⌘K in the main window. See [[Keyboard shortcuts]].
+Another app probably holds the same combination (⌃⌥⌘K or ⌃⌥⌘L); macOS gives it to whichever registered first. Settings › General › **Shortcuts** then shows "In use by another app: choose another" under that shortcut. Click the combination and type another one (with ⌘, ⌥ or ⌃); a combination that another app holds is refused and the previous one is kept. Search is still available from the item's right-click menu › **Search…** and with ⌘K in the main window. See [[Keyboard shortcuts]].
 
 ## No update was offered
 
@@ -124,7 +151,7 @@ The check runs once a day and only while its switch is on (Settings › General 
 
 ## Report a bug
 
-Use **Settings › About › Report a problem**, or open an issue at https://github.com/lvlohammadi/sightglass/issues. The repository has two forms:
+Use **Settings › About › Report a problem**, or open an issue at https://github.com/lvlohammadi/sightglass/issues. **Copy diagnostics**, beside it, copies the version, the app's state and its recent log for pasting into the report (see [Where are the logs?](#where-are-the-logs)). The repository has two forms:
 
 | Form | Asks for |
 |---|---|

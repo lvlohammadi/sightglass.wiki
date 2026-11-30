@@ -1,6 +1,11 @@
 # Main window
 
-The main window is the larger view of Sightglass: a sidebar of areas and the selected area beside it. It is secondary to the menu bar; every system area in it is also reachable from a panel. This page covers how to open it, the sidebar, and what each area and detail view shows, as of commit 629f15d (v0.1.0-beta.2).
+The main window is the larger view of Sightglass: a sidebar of areas and the selected area beside it. It is secondary to the menu bar; every system area in it is also reachable from a panel. This page covers how to open it, the sidebar, and what each area and detail view shows, as of commit df6fc92 on `main` (after v0.1.0-beta.2).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-overview-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-overview-light.jpg" width="720" alt="The main window on its Overview area">
+</picture>
 
 ## Opening the window
 
@@ -29,7 +34,7 @@ Own cost of the open window (Overview on screen): 4.79% of one core and 62 MB fo
 
 Below the areas are **Settings** (⌘,) and a recording card. The card shows **Sampling** with a pulsing dot, or **Paused**, and the app's own cost now: "Own cost *n*% CPU · *size*".
 
-CPU, Memory, Disk and Power and heat are areas too, but they are not in the sidebar: they open from the Overview cards, from a panel's window button, or from search. Every area is available; none is marked "Later" at 629f15d.
+CPU, Memory, Disk and Power and heat are areas too, but they are not in the sidebar: they open from the Overview cards, from a panel's window button, or from search. Every area is available; none is marked "Later" at df6fc92.
 
 ### Title bar
 
@@ -67,7 +72,7 @@ Stacked lanes on one time axis, read from recorded history only while the area i
 - **Playhead**: hover moves it; a click pins it; ← and → move it one step; Esc releases it and clears the selection; **Now** returns to following the pointer.
 - **At the playhead**: who was using the CPU in that step, busiest first.
 - **Selected stretch** (drag across the lanes): CPU average, Peak, Core-time, Energy, Network and Hottest, the peak time, and which owner led. Its **Export** menu saves the stretch as JSON or CSV (see [Receipts, Share and Export](Receipts-Share-and-Export)).
-- **Events in range**: app launches, thermal-state changes, clock changes and CPU spikes, newest first (up to 12); clicking one moves the playhead there.
+- **Events in range**: app launches, thermal-state changes, clock changes, CPU spikes, findings and alert firings (named by the alert's notification title), newest first (up to 12); clicking one moves the playhead there.
 - **Rewind** and **Share this moment** sit above the lanes. See [[History and Rewind]].
 
 The open Timeline reloads every 10 seconds or every step, whichever is longer.
@@ -90,11 +95,11 @@ The alert rules, a sentence-style editor, each rule's 7-day replay and a notific
 
 ## Developer
 
-Worktrees, coding agents, containers grouped by Compose project with each runtime's cost on the Mac, listening ports (open in the browser, copy the URL, quit the owning process), runtime disk use (images, volumes, build cache, reclaimable) and **Builds, tests and installs** with a card for each finished one. Selecting a worktree or a container shows its detail on the right, with guarded actions (remove a worktree, stop or restart a container, a log tail). Every destructive action asks for confirmation first. The cards here show duration, process count and the previous similar run's duration; core-time, peak memory, energy and bytes are dashes in this area ("Totalled by the history store from this unit's processes"). The history-backed receipts are in the Developer panel's **Recent work** (see [Receipts, Share and Export](Receipts-Share-and-Export)). See [[Developer tools]].
+Worktrees, coding agents, containers grouped by Compose project with each runtime's cost on the Mac, listening ports (open in the browser, copy the URL, quit the owning process), runtime disk use (images, volumes, build cache, reclaimable) and **Builds, tests and installs** with a card for each finished one. Selecting a worktree or a container shows its detail on the right, with guarded actions (remove a worktree, stop or restart a container, a log tail). Every destructive action asks for confirmation first. Each finished unit's card is a receipt read from recorded history (core time, peak memory, energy, bytes), beside the previous similar run, as in the Developer panel's **Recent work** (see [Receipts, Share and Export](Receipts-Share-and-Export)). The folders searched for worktrees are set in Settings › General › **Scan folders**. See [[Developer tools]].
 
 ## Packages
 
-**Packages and toolchains**: the total size in caches, dependency folders and toolchains split by language, with any install running now; package managers and shared caches; dependency folders, which can be selected and cleaned (**Clean selected (*size*)…**, with confirmation); version-managed toolchains; and two suggestion switches (dependency folders unused for 90 days; toolchains unused for 90 days that are not the default). **Refresh** measures again. See [[Developer tools]].
+**Packages and toolchains**: the total size in caches, dependency folders and toolchains split by language, with any install running now; package managers and shared caches; dependency folders, which can be selected and cleaned (**Clean selected (*size*)…**, with confirmation); version-managed toolchains, each with its manager's uninstall command where one exists (tick them and **Uninstall selected…**, with confirmation; never the default toolchain); and two suggestion switches (dependency folders unused for 90 days; toolchains unused for 90 days that are not the default). **Refresh** measures again. See [[Developer tools]].
 
 ## AI
 
@@ -102,4 +107,4 @@ The AI panel's sections at window width (coding tools and their limits, local mo
 
 ## Network
 
-A traffic explorer with three views (Apps, Sites, Connections) over Live, Today, Week or Month, with **Group by domain** for sites; quality and speed cards (with a speed test); usage; interfaces; link and VPN; public address; DNS; and the privacy controls. See [[Network]] and [Network panel](Panel-Network).
+A traffic explorer with three views (Apps, Sites, Connections) over Live, Today, Week or Month, with **Group by domain** for sites; quality and speed cards (with a speed test); usage; interfaces; link and VPN; public address; a **Public target** and a **DNS test host** for the quality probe; and the privacy controls (remembered across launches). See [[Network]] and [Network panel](Panel-Network).

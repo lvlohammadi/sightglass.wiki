@@ -25,6 +25,7 @@
 
 **Areas in depth**
 - [[Developer tools]]
+- [[Updates]]
 - [[AI]]
 - [[Network]]
 

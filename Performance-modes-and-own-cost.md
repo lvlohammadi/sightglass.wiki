@@ -18,7 +18,7 @@ The decision is made in one place, `PerformancePolicy.plan(mode:power:demand:)` 
 
 ### What each mode reads, and how often
 
-Intervals in seconds, as in the code at 629f15d:
+Intervals in seconds, as in the code at df6fc92:
 
 | Feed | Efficient | Balanced | Detailed | While a panel or the window shows it |
 |---|---|---|---|---|
@@ -33,6 +33,9 @@ Rules the policy applies on top of the table:
 - **Menu bar values** are read at the menu bar's own refresh, never slower than the mode's rate. Temperatures and power in the menu bar are read at most every 5 s (the SMC read is the engine's most expensive one), processes at most every 10 s and disk space at most every 30 s.
 - **A view opens:** its feeds go to full rate at once (the engine restarts its wait, so a 30 s sleep does not delay the panel), and stay at full rate for 10 s after it closes (`PerformanceController.linger`), so closing and reopening a panel does not start its rates from nothing.
 - **Thread counts** are read only while a view lists them (the CPU panel and the main window), and then on every third process sweep.
+- **Cluster frequency** (the IOReport counter, about nine times the cost of the rest of the fast sample) is read only while the CPU panel or the CPU view in the main window is on screen.
+
+Outside the policy, two readers run on their own clocks: the network module reads per-app traffic every 10 seconds while history recording is on and no network view is open, to record it per owner ([[Network]]); and the alert rules are checked against recorded history ([[Alerts and notifications]]).
 - **Wake-ups:** a slower feed that would fall due before the next wake-up is read on the current one, so the engine wakes only at the pace of its fastest feed. Nothing is read early. Wake-ups may be spread by a timer tolerance: 25% in Efficient with only the menu bar, 15% in the other modes, 10% while a view is open.
 - **Gaps:** after the Mac sleeps or the app pauses, a feed whose last read is too old starts a new window instead of averaging across the gap.
 
@@ -89,12 +92,14 @@ Five minutes per state at commit **0b35681**, 2026-11-29 (the figures in the v0.
 |---|---|---|---|---|
 | Menu bar only, Efficient (default) | **0.21%** | 21 MB | 0.5%, 40 MB | within |
 | Menu bar only, Balanced | 0.75% | 21 MB | none set | |
-| CPU panel, pinned on screen | **3.45%** | 44 MB | 2%, 120 MB | **CPU over budget** |
+| CPU panel, pinned on screen | **3.45%** | 44 MB | 2%, 120 MB | **CPU over budget** in this run |
 | Main window (Overview) on screen | **4.79%** | 62 MB | 5%, 200 MB | within, close to the limit |
 
 The commits after 0b35681 in that pre-release were not re-measured.
 
-**The CPU panel is over its 2% budget.** A later change, merged as pull request #34 (`perf/cpu-panel-cost`), gave each panel section only the values it displays and made the sections `Equatable` views. Measured over 180 s, the CPU panel went from 3.86% (before, at d6da55d) to 3.42% (after). Two runs on a busy Mac cannot separate that difference from load, and the panel is still over budget. What remains is the work of the values that change every second (gauge, bars, core cells, graphs), which SwiftUI rebuilds and Core Animation commits once a second, plus about 0.9% of a core for the engine. The two ways out named in docs/overhead.md are drawing those parts as one layer each, or a slower panel refresh in Efficient mode; neither has been done.
+**Whether the CPU panel meets its 2% budget is open.** A later change, merged as pull request #34 (`perf/cpu-panel-cost`), gave each panel section only the values it displays and made the sections `Equatable` views. Measured over 180 s, the CPU panel went from 3.86% (before, at d6da55d) to 3.42% (after). Two runs on a busy Mac cannot separate that difference from load. What remains is the work of the values that change every second (gauge, bars, core cells, graphs), which SwiftUI rebuilds and Core Animation commits once a second, plus about 0.9% of a core for the engine.
+
+On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, while other builds and tests ran on the same Mac, gave 1.86% (`main` at 629f15d, 43 MB peak, load average 8.6 at start), 2.03% and 3.46% (an experimental branch that drew the gauges, bars, core map and graphs as one Core Graphics bitmap each; it showed no measurable gain, raised the footprint and was not kept). So the panel's figure ranged from 1.86% to 3.46% of one core across runs, and whether it is under 2% is open until it is re-measured on a quiet Mac with three runs per build (docs/overhead.md, "The CPU panel on a busy Mac"). The process sweep plus owner aggregation costs about 0.2 to 0.4% of a core every 2 s; it already caches each process's name, path, arguments and responsible process. The remaining option named in docs/overhead.md, a slower panel refresh in Efficient mode, has not been taken.
 
 ### Earlier figures
 
@@ -103,7 +108,7 @@ The commits after 0b35681 in that pre-release were not re-measured.
 | 0.1.0-beta.1 (ca7bb87) | 0.50% (Efficient), 2.18% (Balanced) | 4.37% | 3.38% | docs/overhead.md |
 | Mode runs (c17c7cd) | Efficient 0.28%, Balanced 0.62%, Detailed 0.79% | 2.41% (Efficient) | 1.94% (Efficient) | docs/overhead.md, "Performance modes" |
 
-The "Measured:" line that Settings shows under each mode still quotes the c17c7cd runs (0.28%, 0.62%, 0.79%), not the 0.1.0-beta.2 figures above.
+Settings › Performance shows one figure per mode under the picker, with where it was measured: "Measured at 0.1.0-beta.2: 0.21% of one core with only the menu bar" (Efficient), 0.75% at 0.1.0-beta.2 (Balanced), and 0.79% at c17c7cd (Detailed, not re-measured for 0.1.0-beta.2). They come from one table, `measured` in [`Sources/SightglassUI/Models/PerformanceModeInfo.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Models/PerformanceModeInfo.swift); docs/overhead.md names it, and after a release is measured that table gets its figures and release name. A mode that was not re-measured keeps its older figure and commit.
 
 The engine on its own, counted on its thread for one simulated minute (`TickBudgetTests`, menu bar showing CPU, memory and network): Efficient 35 ms, Balanced 58 ms, Detailed 98 ms, that is 0.06%, 0.10% and 0.16% of a core. The rest of each mode's cost is the main thread drawing what changed.
 

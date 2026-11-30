@@ -2,6 +2,11 @@
 
 The Power and heat panel shows the battery, the whole machine's power draw, the temperatures and fans, and which apps use the most energy. Fan speed is shown, never changed: nothing in Sightglass writes to the SMC. This page goes through the panel section by section and says where every figure comes from.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-power-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/panel-power-light.jpg" width="420" alt="The Power and heat panel">
+</picture>
+
 ## Layout
 
 From top to bottom:

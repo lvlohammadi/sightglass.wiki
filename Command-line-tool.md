@@ -1,6 +1,6 @@
 # Command-line tool
 
-`sightglass` is the command-line tool that ships with the app. It prints the same figures the app shows, as text tables or as JSON, and reads the app's recorded history. This page lists every command with its options, a short example, the JSON format and the exit codes, as of v0.1.0-beta.2 (629f15d).
+`sightglass` is the command-line tool that ships with the app. It prints the same figures the app shows, as text tables or as JSON, and reads the app's recorded history. This page lists every command with its options, a short example, the JSON format and the exit codes, as of `main` at df6fc92 (after v0.1.0-beta.2).
 
 ## Where the binary is
 
@@ -17,7 +17,7 @@ To use it from any folder, link it onto your `PATH`, for example:
 ln -s /Applications/Sightglass.app/Contents/Helpers/sightglass /usr/local/bin/sightglass
 ```
 
-The tool does not need the app to be running. When the app is recording, `vitals` and `top` read its history instead of sampling (pass `--sample` to sample anyway); `history`, `receipt`, `insights`, `why` and `alerts` read only recorded history. See [[Installation]] and [[Building from source and contributing]].
+The tool does not need the app to be running. When the app is recording, `vitals` and `top` read its history instead of sampling (pass `--sample` to sample anyway); `history`, `receipt`, `insights`, `why` and `alerts` read only recorded history (`insights --folder` also measures folder sizes). See [[Installation]] and [[Building from source and contributing]].
 
 ## Conventions
 
@@ -353,7 +353,7 @@ See [Receipts, Share and Export](Receipts-Share-and-Export).
 ### insights, why, alerts
 
 ```text
-sightglass insights [--lookback <min>] [--at <time>] [--db <path>] [--json]
+sightglass insights [--lookback <min>] [--folder <path>]... [--at <time>] [--db <path>] [--json]
 sightglass why [slow|hot|battery|disk] [--at <time>] [--db <path>] [--json]
 sightglass alerts [--rules <file.json>] [--days <n>] [--at <time>] [--db <path>] [--json]
 ```
@@ -363,6 +363,7 @@ sightglass alerts [--rules <file.json>] [--days <n>] [--at <time>] [--db <path>]
 | `--db <path>` | History database (default: the app's) |
 | `--at <time>` | Evaluate as of this ISO 8601 time instead of now |
 | `--lookback <min>` | `insights`: minutes of history the rules look back over (default 60) |
+| `--folder <path>` | `insights`: measure the worktrees and dependency folders under this folder first, so Idle cost can judge the disk they hold (repeatable; nothing is measured without it) |
 | `--rules <file>` | `alerts`: a JSON array of alert rules (default: the built-in example rules) |
 | `--days <n>` | `alerts`: days to replay (default 7) |
 | `--json` | Machine-readable output |
@@ -393,11 +394,9 @@ Byte counts are exact integers. CPU values in JSON are fractions: in `top` 1.0 i
 
 | Code | Meaning |
 |---|---|
-| 0 | Success (including `--help` for most commands) |
+| 0 | Success (including `--help`) |
 | 1 | The command ran but failed (for example, no recorded history at the database path) |
 | 64 | Usage error: an unknown command or option, or a bad value. The usage text follows the message on standard error. |
-
-`sightglass history --help` and `sightglass receipt --help` print their help and exit with 64.
 
 ## Related pages
 

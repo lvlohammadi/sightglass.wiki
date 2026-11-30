@@ -2,6 +2,8 @@
 
 How Sightglass looks is set in two places: Settings › **Appearance** (the look of the whole app) and Settings › **Menu bar** (how each menu bar item and cell is drawn). This page covers both, and how the app follows the accessibility settings in System Settings and right-to-left layouts.
 
+<img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/styles.jpg" width="720" alt="The same panel in each style: glass and solid themes in dark and light">
+
 ## Settings › Appearance › Look
 
 Five settings, each a segmented control. A change redraws open panels at once; the main window picks it up on its next update.
@@ -52,6 +54,8 @@ Every item, and every cell of the combined item, draws one **metric** in one **s
 | Temperature | TMP | Value, Graph, Dot |
 | Power | PWR | Value, Graph, Dot |
 | Battery | BAT | Value, Segments, Ring, Dot |
+| Agents | AGT | Value |
+| AI usage | AI | Value, Ring, Dot |
 
 | Style | Drawing |
 |---|---|
@@ -74,7 +78,8 @@ Which metrics each separate item can show:
 | Network | Download, Network, Upload |
 | Disk | Free disk |
 | Power and heat | Temperature, Power, Battery |
-| Developer, AI | CPU only (a placeholder at 629f15d) |
+| Developer | Agents |
+| AI | AI usage |
 
 A separate item's default style is Value.
 
@@ -123,7 +128,7 @@ Other accessibility work: VoiceOver labels and values on controls, rows and grap
 
 ## Right-to-left
 
-Every user-visible string goes through the String Catalog (`Localizable.xcstrings`), and the layouts are built to mirror for right-to-left languages. The app's `--render` gallery draws the combined, CPU, Memory, Network, Disk and Power and heat panels and every Settings section laid out right to left, so the mirrored layouts can be checked as images ([RightToLeftGallery.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Window/Settings/RightToLeftGallery.swift)). Two things stay left to right on purpose: a figure and its unit ("78%", "2.8 KB/s") read as one token, and the Rewind playback buttons keep their order, as media controls do. The String Catalog holds English only at 629f15d.
+Every user-visible string goes through the String Catalog (`Localizable.xcstrings`), and the layouts are built to mirror for right-to-left languages. The app's `--render` gallery draws the combined, CPU, Memory, Network, Disk and Power and heat panels and every Settings section laid out right to left, so the mirrored layouts can be checked as images ([RightToLeftGallery.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Window/Settings/RightToLeftGallery.swift)). Two things stay left to right on purpose: a figure and its unit ("78%", "2.8 KB/s") read as one token, and the Rewind playback buttons keep their order, as media controls do. The String Catalog holds English only at df6fc92.
 
 ## Where it lives
 

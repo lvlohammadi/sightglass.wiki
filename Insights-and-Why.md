@@ -1,6 +1,11 @@
 # Insights and Why
 
-Insights are fixed rules run over recorded history ([[History and Rewind]]). Each finding names who or what it is about, gives the numbers, and points at the stretch of history behind them; "Why" answers four questions with a chain of measured facts. Nothing is sampled for either: they only read what was recorded. This page lists every rule with its thresholds, the "normal for this Mac" baselines, the cause chains, where they appear in the app, and the `insights` and `why` commands, as of commit 629f15d (v0.1.0-beta.2). Source: [Sources/SightglassInsights](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassInsights).
+Insights are fixed rules run over recorded history ([[History and Rewind]]). Each finding names who or what it is about, gives the numbers, and points at the stretch of history behind them; "Why" answers four questions with a chain of measured facts. Nothing is sampled for either: they read what was recorded, plus the folder sizes the app's Developer and Packages views last measured (or that `--folder` asks the command to measure). This page lists every rule with its thresholds, the "normal for this Mac" baselines, the cause chains, where they appear in the app, and the `insights` and `why` commands, as of commit df6fc92 on `main` (after v0.1.0-beta.2). Source: [Sources/SightglassInsights](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassInsights).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-insights-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-insights-light.jpg" width="720" alt="The Insights area">
+</picture>
 
 ## How a finding works
 
@@ -24,13 +29,13 @@ By default the rules look back over the last hour; three use their own windows. 
 | **Battery drain** | Charge fell by 5 points or more over at least 10 minutes without rising. Gives the rate, system power and the owners that used the most energy with their share of system power | warning at 20 points an hour or faster, else info | lookback |
 | **Disk filling** | Free space on the startup disk fell by 2 GB or more along a line that fits (R² ≥ 0.7) and, at that rate, runs out within 30 days. Needs 3 hours of free-space history first. A forecast, so an estimate | critical within a day, warning within a week, else info | last 6 hours |
 | **Network traffic** | One owner moved 70% or more of the traffic of all owners, with at least 100 MB in all | info | lookback |
-| **Idle cost** | A container runtime or model server held 512 MB or more for the last 30 minutes while using at most 1% of one core. Needs 90% of those 30 minutes recorded | info | last 30 minutes |
+| **Idle cost** | A container runtime or model server held 512 MB or more for the last 30 minutes while using at most 1% of one core (needs 90% of those 30 minutes recorded); or a worktree or dependency folder holds 1 GB or more on disk with no activity (see below) | info | last 30 minutes |
 | **Connection drops** | The Mac had no network connection for 30 seconds or more, one or more times | warning at 3 or more drops, else info | lookback |
 
-Limits at 629f15d:
+Notes at df6fc92:
 
-- **Network traffic** never fires in practice: per-owner network traffic is not recorded on this macOS, so the rule says "No per-owner network traffic is recorded (this macOS does not report it without elevated access)."
-- **Idle cost** also has a disk part (a worktree or model holding 1 GB or more with no activity), but neither the app nor the command-line tool gives it any disk holdings yet, so only the memory part runs.
+- **Network traffic** reads the per-owner network bytes the app records once a minute while history recording is on ([[Network]]). They cover only your own processes' flows. For a stretch with none recorded, the rule says "No per-owner network traffic is recorded (this macOS does not report it without elevated access)."
+- **Idle cost** has a disk part: a worktree or dependency folder (`node_modules`, `.venv`, `target` …) of 1 GB or more with no activity. A worktree's activity is its processes and its last commit; a dependency folder's is the processes of the worktree it sits in and its own last use. In the app the sizes are the ones the Developer store and the Packages area last measured; on the command line, `sightglass insights --folder <path>` (repeatable) measures the worktrees and dependency folders under that folder first. A size that was not measured is left out, never counted as zero.
 - How finely series are recorded follows the performance mode. In Efficient mode owners are recorded every 30 seconds and fans every 30 seconds, so short events are seen coarsely ([[Performance modes and own cost]]).
 
 The thresholds are fixed in code (`InsightThresholds` in [Configuration.swift](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassInsights/Model/Configuration.swift)); the only setting is whether each rule is on.
@@ -79,12 +84,13 @@ The findings are evaluated when the area opens and then every five minutes while
 ## The `insights` command
 
 ```
-sightglass insights [--lookback <min>] [--at <time>] [--db <path>] [--json]
+sightglass insights [--lookback <min>] [--folder <path>]... [--at <time>] [--db <path>] [--json]
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--lookback <min>` | 60 | Minutes the rules look back over (5 to 1440). The leak, disk and idle rules keep their own windows |
+| `--folder <path>` | none | Measure the worktrees and dependency folders under this folder now, so Idle cost can judge the disk they hold. Repeatable; nothing is measured without it |
 | `--at <time>` | now | Evaluate as of this ISO 8601 time, for example `2026-11-29T07:30:00Z` |
 | `--db <path>` | the app's file | Read another history file |
 | `--json` | | The whole report: `evaluatedAt`, `findings`, `notes`, `chains`, `normal`, `batteryImpact`, `cost` |

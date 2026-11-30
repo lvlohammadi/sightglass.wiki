@@ -1,6 +1,16 @@
 # Receipts, Share and Export
 
-Four ways to take figures out of Sightglass: receipts (what a piece of work, a worktree or some owners cost over a span, beside the span before), Share (an image or JSON of a stretch or a receipt), the Timeline's export of a selected stretch as JSON or CSV, and the export and import of settings. Nothing here uploads anything: every file is written only where you choose. As of commit 629f15d (v0.1.0-beta.2).
+Four ways to take figures out of Sightglass: receipts (what a piece of work, a worktree or some owners cost over a span, beside the span before), Share (an image or JSON of a stretch or a receipt), the Timeline's export of a selected stretch as JSON or CSV, and the export and import of settings. Nothing here uploads anything: every file is written only where you choose. As of commit df6fc92 on `main` (after v0.1.0-beta.2).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-receipt-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-receipt-light.jpg" width="420" alt="A receipt">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-share-card-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/feature-share-card-light.jpg" width="420" alt="A Share card">
+</picture>
 
 ## Receipts
 
@@ -15,7 +25,7 @@ A receipt totals what something cost over a span from the exact integer sums in 
 | Transferred | network in plus out |
 | Written | bytes written to disk |
 
-- **Transferred** is a dash for owners and worktrees: per-owner network traffic is not recorded on this macOS.
+- **Transferred** for owners comes from the per-app network traffic the app records each minute while history recording is on (see [[Network]]); spans recorded before that, or while recording was off, have none. Worktree receipts have no Transferred figure: network traffic is recorded per owner, not per worktree, so it is a dash there.
 - A figure gets ≈ when part of the subject may have been folded into "other" in some interval (the store keeps the top 10 owners by name per interval), so the figure is a lower bound.
 - A receipt only counts recorded time; a span with nothing recorded says "No history recorded for this span".
 
@@ -23,7 +33,7 @@ A receipt totals what something cost over a span from the exact integer sums in 
 
 The Developer panel shows **Recent work**: receipt cards for the last two finished work units (builds, tests, installs, pulls, agent sessions, simulator runs) that ran in a git worktree. Each card shows **This run** and **Previous**, where Previous is the last earlier unit of the same kind if one is known, otherwise the span of the same length just before. A chip gives the change in core time ("+12% core time vs previous") or **No previous run**. The figures are charged to the whole worktree over the unit's span, so anything else that ran there is counted too; they always carry ≈ for that reason. Each card has **Share this moment** (see below).
 
-The Developer area in the main window lists finished units too, but there only duration, process count and the previous run's duration are filled in; the history-backed figures are dashes ("Totalled by the history store from this unit's processes").
+The Developer area in the main window lists finished units too, under **Builds, tests and installs**, with the same recorded receipt beside the previous similar run (same kind, worktree and command shape, or tool).
 
 ### The `receipt` command
 
@@ -40,7 +50,7 @@ sightglass receipt (--worktree <path> | --owner <name or key> ...) [--last 1h | 
 | `--json` | Machine-readable: exact sums (core-nanoseconds, nanojoules, bytes), the amount possibly in "other" for each, the previous span's figures, peak memory |
 | `--db` | Read another history file |
 
-The text output is a table of Duration, Core time, Peak memory, Energy, Transferred and Written, with columns **THIS SPAN** and **SPAN BEFORE** (the span of the same length immediately before), then how much of the span was recorded and a note that per-app network is not reported on this macOS. For example:
+The text output is a table of Duration, Core time, Peak memory, Energy, Transferred and Written, with columns **THIS SPAN** and **SPAN BEFORE** (the span of the same length immediately before), then how much of the span was recorded. At df6fc92 that last line always ends "Per-app network is not reported on this macOS.", even when owner traffic was recorded; the Transferred row is the figure to read. For example:
 
 ```
 sightglass receipt --worktree ~/Developer/project --last 2h

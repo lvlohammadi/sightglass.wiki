@@ -1,12 +1,19 @@
 # Network
 
-How Sightglass measures network traffic per app and per site, the privacy settings for site history, connection quality probes, the speed test, the public address lookup, link details and VPN or tunnel detection. Nothing here sends anything off the Mac except the speed test (only when you run it), the quality probes to your router, and the public address lookup (off by default).
+How Sightglass measures network traffic per app and per site, the privacy settings for site history, connection quality probes, the speed test, the public address lookup, link details and VPN or tunnel detection. Nothing here sends anything off the Mac except the speed test (only when you run it), the quality probes to your router, a public quality target and a DNS test host (each off until you set one), and the public address lookup (off by default).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-network-dark.jpg">
+  <img src="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-network-light.jpg" width="720" alt="The Network area">
+</picture>
 
 In the app this is the **Network** area in the main window's **Work** group (⌘8) and the [Network panel](Panel-Network). On the command line it is `sightglass net` (see [[Command-line tool]]). The code is in [`Sources/SightglassNetwork`](https://github.com/lvlohammadi/sightglass/tree/main/Sources/SightglassNetwork).
 
 ## When it reads
 
-The Network panel and area read only while one of them is open. While open they refresh every 2 seconds; link details and tunnel state are read every 15th refresh (about every 30 s), a quality round runs every 2nd refresh (about every 4 s), and the Today, Week and Month totals are recomputed every 5th refresh. When the last network view closes, reading stops.
+The Network panel and area read in full only while one of them is open. While open they refresh every 2 seconds; link details and tunnel state are read every 15th refresh (about every 30 s), a quality round runs every 2nd refresh (about every 4 s), and the Today, Week and Month totals are recomputed every 5th refresh. When the last network view closes, those reads stop.
+
+While history recording is on and no network view is open, the app still reads the traffic counters and flows every 10 seconds, so that per-app traffic can be recorded (see below). It sends nothing: no probe, lookup or test runs for this.
 
 ## Per-app and per-site traffic
 
@@ -33,7 +40,12 @@ A site is the remote address of a flow. The statistics interface gives no host n
 
 The traffic explorer has three views, **Apps**, **Sites** and **Connections**, and four ranges, **Live**, **Today**, **Week** and **Month**. Opening an app row shows its sites; opening a site row shows the apps that used it. The default scope is external traffic: everything except loopback. With a tunnel up, tunnelled bytes are counted on the tunnel and again, wrapped, on the physical interface (charged to the tunnel app there). The **Usage** card gives Today, Week and Month per physical interface, from the interface counters.
 
-Per-app and per-site totals are kept in memory by the running app (one-minute buckets for the last day, hourly buckets before that, up to 40 days). They count only the time a network view was open, and they are not written to the history file, so they start again when the app restarts. Whole-Mac network in and out are recorded in history with the other vitals; see [[History and Rewind]].
+Per-app and per-site totals are kept in memory by the running app (one-minute buckets for the last day, hourly buckets before that, up to 40 days). While history recording is on:
+
+- each closed minute of per-app traffic (bytes received and sent, per owner) is written to the history file with the other per-owner figures, so the **Network traffic** insight can fire and owner receipts show **Transferred**;
+- the per-app and per-site traffic history is saved to `~/Library/Application Support/Sightglass/network-traffic.json` every five minutes and when recording stops, and read back at launch, so the totals survive a restart. Before saving, the **Site history** choice is applied. Each bucket keeps its 40 busiest site rows; the rest of an app's traffic in that bucket is saved as "Site not recorded", so app totals stay exact.
+
+Whole-Mac network in and out are recorded in history with the other vitals; see [[History and Rewind]].
 
 ### Privacy settings
 
@@ -45,7 +57,7 @@ The privacy controls are at the bottom of the **Network** area:
 | **Clear sites** | button | | Forgets all per-site detail now; totals stay |
 | **Exclude** / **Include** (on each app row in the Apps view) | per app | nothing excluded | An excluded app's bytes are still counted, under one "Excluded apps" row with no sites, so the totals still add up |
 
-The area shows how many apps are excluded. At 629f15d neither the site history choice nor the excluded apps are saved: they return to 24 h and no exclusions when the app restarts.
+The area shows how many apps are excluded. The site history choice and the excluded apps are kept in the app's defaults (`network.privacy.v1`), restored at launch, and carried by the settings export.
 
 ## Quality
 
@@ -54,7 +66,7 @@ Quality is latency, jitter and loss over ICMP echo probes, sent through an unpri
 | Probe | In the app | On the command line |
 |---|---|---|
 | Router | probed every round while a network view is open | on by default; `--no-router` turns it off |
-| Public target | not available in the app at 629f15d | only with `--target <host>` (an address or a name you give); none otherwise |
+| Public target | off until you enter a **Public target** (an address or a name) in the Network area; then probed every round beside the router. Remembered across launches (`network.qualityTarget.v1`) | only with `--target <host>`; none otherwise |
 | DNS lookup time | off until you enter a **DNS test host** in the Network area | `--dns <host>` |
 
 The defaults in the quality module ([`Quality.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassNetwork/Quality/Quality.swift)) are: every probe off, one round every 5 seconds when on, and **paused while Low Power Mode is on** ("Paused while Low Power Mode is on"). The app keeps the pause; the last 720 rounds are kept. `sightglass net quality` runs 10 rounds one second apart by default (`--rounds`, `--every`).
@@ -66,11 +78,11 @@ The defaults in the quality module ([`Quality.swift`](https://github.com/lvloham
 | Loss | share of probes with no reply |
 | DNS | median lookup time of the DNS test host |
 
-A rating is given beside the numbers: **poor** at 5% loss or more, a median over 150 ms or jitter over 50 ms; **fair** at any loss, a median over 60 ms or jitter over 20 ms; **good** otherwise; **down** when nothing came back. A drop is two consecutive lost probes to the public target; whether the router still answered during it tells a local problem from one past the router. Drops need a public target, so at 629f15d they are only reported by `sightglass net quality --target <host>`.
+A rating is given beside the numbers: **poor** at 5% loss or more, a median over 150 ms or jitter over 50 ms; **fair** at any loss, a median over 60 ms or jitter over 20 ms; **good** otherwise; **down** when nothing came back. A drop is two consecutive lost probes to the public target; whether the router still answered during it tells a local problem from one past the router. Drops need a public target: in the app, set one in the Network area; on the command line, pass `--target <host>`.
 
-When the route to the public target goes through a tunnel, the report says so: the tunnel app may answer locally, so the figure is not internet latency.
+When the route to the public target goes through a tunnel, the report says so: the tunnel app may answer locally, so the figure is not internet latency. In the app the **Quality** card then shows the target's figure as an estimate, with the hint "Routed through a tunnel: the tunnel app may answer itself".
 
-The DNS test host field notes "Lookups go to the DNS servers while Sightglass is open".
+With a public target set, the Quality card shows an **Internet** row (median round trip and loss); without one the Network area shows "Off" with "Set a public target in the Network window". Under the two fields the area notes "Probes go out of this Mac every few seconds while Sightglass is open".
 
 ## Speed test
 
@@ -80,7 +92,7 @@ It reports download and upload throughput, responsiveness (round trips per minut
 
 ## Public address lookup
 
-Off by default. Your public address is only known to a service outside the Mac, so Sightglass asks one only after you switch on **Public address lookup** in the **Public address** card and pick a service under **Lookup**:
+Off by default. Your public address is only known to a service outside the Mac, so Sightglass asks one only after you switch on **Public address lookup** and pick a service under **Lookup** in the **Public address** card:
 
 | Choice | URL called |
 |---|---|
@@ -91,7 +103,7 @@ Off by default. Your public address is only known to a service outside the Mac, 
 
 Only the chosen URL is called: when you choose it, and again while the Network area is open if the last answer is older than 10 minutes. The request uses no cache and stores no cookies. The card shows the address, place and operator as the service reports them, all marked ≈. The choice is remembered across launches.
 
-Settings › Privacy › **Connections** also lists **Public address lookup**. At 629f15d that row is not yet connected to this switch; the switch in the Network area is the one that takes effect. See [[Privacy and permissions]].
+There is one switch for this, shown in three places: the **Public address** card, Settings › Privacy › **Connections** › **Public address lookup**, and the first-run screen. All three read and write the same stored value (`outbound.publicAddress`). An earlier build's own switch (`network.publicAddress.enabled.v1`) is adopted once and removed. See [[Privacy and permissions]].
 
 ## Link details
 

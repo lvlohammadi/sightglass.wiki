@@ -32,7 +32,7 @@ Builds `build/Sightglass.app` from the checkout:
 
 1. release builds (`-c release --arch arm64`) of `SightglassApp`, `sightglass` and `sightglass-helper`;
 2. the bundle: the app as `Contents/MacOS/Sightglass`, the tool and the helper in `Contents/Helpers`, the helper's install and remove scripts in `Contents/Resources/helper`, `LICENSE`;
-3. dSYMs beside the bundle, then symbols stripped from the binaries;
+3. dSYMs beside the bundle (`build/dSYMs`), for reading crash reports of your own build, then symbols stripped from the binaries; source paths are mapped to `Sources/…` with `-file-prefix-map`, so the binaries do not carry the checkout's location;
 4. `Info.plist` from `Packaging/Info.plist`, with the version, build number and commit from `scripts/version.sh`;
 5. the app icon: compiled with `actool` when Xcode is present, otherwise drawn flat;
 6. the String Catalog compiled with `xcstringstool` when Xcode is present;
@@ -43,7 +43,7 @@ Builds `build/Sightglass.app` from the checkout:
 | Option | Effect |
 |---|---|
 | `--no-launch` | Skip the launch check (for builds without a logged-in desktop session) |
-| `--output <dir>` | Where to put `Sightglass.app` and its dSYMs (default `build`) |
+| `--output <dir>` | Where to put `Sightglass.app` and its dSYMs (default `build`). The dSYMs are for local use; releases do not publish them |
 | `--disable-sandbox` | Passed to `swift build`, for builds that already run in a sandbox (Homebrew) |
 
 ## Tests
@@ -106,7 +106,7 @@ Both need Xcode (`xcstringstool`). The catalog is excluded from the Swift packag
 |---|---|
 | **Build and test** | `swift build --build-tests`, failing if the log has any warning; `scripts/update-strings.sh --check` (a warning, not a failure); `swift test` |
 | **Thread Sanitizer** (after the first job) | `swift test --sanitize=thread --scratch-path .build/tsan` |
-| **App bundle** (after the first job) | `scripts/make-app.sh` with the launch check, a check that the layered icon (`Assets.car`) was built, then the app and dSYMs zipped and uploaded as a workflow artifact kept 14 days |
+| **App bundle** (after the first job) | `scripts/make-app.sh` with the launch check, a check that the layered icon (`Assets.car`) was built, then the app (`Sightglass-<version>-<build>.zip`) and its dSYMs (`…-dSYMs.zip`) zipped and uploaded as one workflow artifact kept 14 days. This is a CI artifact for checking a build, not a release file |
 
 **Tests skipped on the hosted runner:** `SightglassNetworkTests.LiveFlowSourceTests`. Both tests move real bytes over loopback TCP, reading on a task that blocks in `accept`/`recv` on the cooperative thread pool; on a 3-core runner the pool has no thread free for the reader, so one test overflows its listen backlog and the process dies of `SIGPIPE`, and the other blocks forever. They still run with `./scripts/test.sh` on a developer's Mac.
 
