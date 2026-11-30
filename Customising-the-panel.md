@@ -85,7 +85,7 @@ Device batteries is the only section that starts hidden. A section added in a la
 
 **Reset panels to default** resets the module panels' sections **and** the combined panel's layout.
 
-Hiding a section removes its views from the panel. The CPU panel is over its own-cost budget (4.50% of one core at v1.0.0, 94248b5, against 2%; see [CPU and GPU panel](Panel-CPU-and-GPU)); the effect of hiding sections on that figure has not been measured.
+Hiding a section removes its views from the panel. The CPU panel is over its own-cost budget (3.12% of one core at v1.0.1, 7ce595d, against 2%; see [CPU and GPU panel](Panel-CPU-and-GPU)); the effect of hiding sections on that figure has not been measured.
 
 ## Pinning a panel
 

@@ -1,6 +1,6 @@
 # Accuracy
 
-How Sightglass decides what a number means, how it marks a number it cannot fully stand behind, and how its figures are checked against macOS's own tools. The last sections give the results of the independent verifier at the 0.1.0-beta.2 release commit, including the three checks that fail.
+How Sightglass decides what a number means, how it marks a number it cannot fully stand behind, and how its figures are checked against macOS's own tools. The last sections give the results of the independent verifier for 1.0.1, 1.0.0 and 0.1.0-beta.2, including the checks that fail.
 
 ## Three value states
 
@@ -96,13 +96,21 @@ A full run takes about 10 minutes; `--idle 3 --load 3` is a quick look. The exit
 
 `sightglass-verify measure --pid <pid> [--seconds 300]` measures a running process's CPU time, energy, wakeups and footprint every 10 s: the own-cost check described in [[Performance modes and own cost]].
 
+## Results at 1.0.1
+
+One full run with default rounds at commit **7ce595d**, 2026-11-30, with an installed 1.0.0 copy as the only recorder: **271 of 272 checks pass.** The history check that failed at 1.0.0 (`history: load child core-seconds`, the recorded CPU time of short-lived child processes) now passes.
+
+| Check | What happened |
+|---|---|
+| `process cpu (each process ≥ 1%)` (idle) | 179 of 204 process rounds within ±2 points of `ps` over a longer window; the rule needs 90%. Median difference +0.30 points, worst −7.6 points. |
+
 ## Results at 1.0.0
 
 One full run with default rounds (30 idle, 30 load) of the release `sightglass` at commit **94248b5**, 2026-11-30, starting at a load average of 3.0: **271 of 272 checks pass.** There was one run only, so whether the failure reproduces is not known.
 
 | Check | What happened |
 |---|---|
-| `history: load child core-seconds` (load) | The recorded history held **0.0 s** of a short-lived busy child process's CPU time against 40.0 s from `proc_pid_rusage`; 0 of 8 rounds inside ±10%. In two runs at 461aede it held 33.6 s (4 of 8). The history's handling of process instances changed in 1.0.0 (looked up on demand, pruned with their data), which is the first place to look. It is being fixed for 1.0.1. |
+| `history: load child core-seconds` (load) | The recorded history held **0.0 s** of a short-lived busy child process's CPU time against 40.0 s from `proc_pid_rusage`; 0 of 8 rounds inside ±10%. In two runs at 461aede it held 33.6 s (4 of 8). The history's handling of process instances changed in 1.0.0 (looked up on demand, pruned with their data), which is the first place to look. The cause was two copies of the app recording one file (see [[History and Rewind]], "Two copies of the app"); fixed in 1.0.1. |
 
 The cluster frequency and swap growth checks, which failed at 461aede, pass after their fixes. Every check is listed in [docs/accuracy-audit.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/accuracy-audit.md).
 

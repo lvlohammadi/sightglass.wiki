@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-Problems people meet with Sightglass 1.0.0 and `main` at 339c12d, what causes them and what to do. At the end: where to find diagnostic information, how to reset settings, and how to report a bug.
+Problems people meet with Sightglass 1.0.1 and `main` at 5df2f6c, what causes them and what to do. At the end: where to find diagnostic information, how to reset settings, and how to report a bug.
 
 ## The menu bar item does not appear
 
@@ -79,13 +79,13 @@ Separately, the apps lists end with a **System (not readable)** remainder row: p
 
 ## Sightglass itself uses too much CPU
 
-Its own cost depends on what is open and on the performance mode. Measured on my M3 Pro at 94248b5 for 1.0.0, default settings (`docs/overhead.md`); all three are over their CPU budgets:
+Its own cost depends on what is open and on the performance mode. Measured on my M3 Pro at 7ce595d for 1.0.1, default settings (`docs/overhead.md`); all three are over their CPU budgets:
 
 | What is open | CPU, share of one core | Footprint | Budget |
 |---|---|---|---|
-| Menu bar only, Efficient (default) | 0.83% | 86 MB | 0.5%, 80 MB |
-| CPU panel, pinned and on screen | 4.50% | 131 MB | 2%, 120 MB |
-| Main window (Overview), one run | 11.9% | 152 MB | 5%, 200 MB |
+| Menu bar only, Efficient (default) | 0.59% | 117 MB | 0.5%, 80 MB |
+| CPU panel, pinned and on screen | 3.12% | 138 MB | 2%, 120 MB |
+| Main window (Overview) | 11.6% | 158 MB | 5%, 200 MB |
 
 What lowers it:
 

@@ -43,7 +43,7 @@ These apply to `vitals`, `top` and `ports`. Other commands take the options list
 | `--processes` | `top`: one row per process (with its owner) instead of per owner |
 | `--sample` | `vitals`, `top`: sample here instead of reading the running app's sample |
 | `-h`, `--help` | Show the help |
-| `--version` | Show the version (`sightglass 1.0.0`) |
+| `--version` | Show the version (`sightglass 1.0.1`) |
 
 ## Commands
 
@@ -81,7 +81,7 @@ sightglass vitals --sample
 Example output:
 
 ```text
-Sightglass 1.0.0 · MacBook Pro · M3 Pro · 18 GB · macOS 27.2.1 · up 2 d 4 h
+Sightglass 1.0.1 · MacBook Pro · M3 Pro · 18 GB · macOS 27.2.1 · up 2 d 4 h
 
 CPU       12%   user 8%  system 4%   load 2.10 2.35 2.40
           performance 18%  efficiency 9%   5 performance + 6 efficiency cores

@@ -59,12 +59,21 @@ Per owner, each interval keeps the top 10 owners by name for each measure; the r
 
 | Property | Value |
 |---|---|
-| Location | `~/Library/Application Support/Sightglass/history.sqlite` (with `-wal` and `-shm` beside it) |
+| Location | `~/Library/Application Support/Sightglass/history.sqlite` (with `-wal` and `-shm` beside it). The released app's copies and the command-line tool share it; a copy with any other bundle identifier (a test or measurement copy) records to its own `history-<identifier>.sqlite` |
 | Journal | write-ahead log, truncated back to 4 MB after each checkpoint |
 | Flush | samples are summed in memory and written in one transaction at least every **5 seconds** of sample time; a crash loses at most that much |
 | On quit | the recorder flushes what it holds (the app waits up to 2 seconds) |
 | Maintenance | about once a minute: roll-ups into coarser tiers, dropping expired data, the size cap |
 | Integrity | `quick_check` when the app opens the file; a damaged file is moved aside as `history.damaged.sqlite` (replacing an older copy) and a fresh file is started |
+
+### Two copies of the app
+
+Added in 1.0.1, after the 1.0.0 verifier found a short-lived process recorded with 0.0 s of CPU time: a copy from before the recorder lock (the 0.1.0 pre-releases) and a newer copy writing one file numbered owners separately, and the newer copy pruned rows the older one still used.
+
+- **A second writer is noticed.** Maintenance sees owners numbered by another copy, stops pruning and numbers after them. Pruning checks inside its transaction that no kept row loses its owner, and prunes nothing if one would.
+- **A copy refuses to record while an older, lock-less copy runs.** History then reads "*name* is also running and records the same history in an older way. Quit it to record here."
+- **Orphaned rows are removed once.** Rows already left without an owner are deleted once at start and counted; nothing says whose they were, so they cannot be restored.
+- **Test copies use their own file**, as in the table above; `scripts/measure-overhead.sh` refuses to measure a copy that has the main file open.
 
 ### When the file is full
 

@@ -9,10 +9,11 @@ Where to find what changed in each version of Sightglass. The full list of chang
 
 ## Published releases
 
-All are signed ad hoc and not notarised (see [[Installation]]). 1.0.0 is the first stable release; the two before it are pre-releases.
+All are signed ad hoc and not notarised (see [[Installation]]). 1.0.0 is the first stable release and 1.0.1 a fix release after it; the two before them are pre-releases.
 
 | Version | Published | Tag commit | Build | Notes |
 |---|---|---|---|---|
+| [1.0.1](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.1) | 2026-11-30 | 832dd27 | 479 | A fix release: history protections when two copies of the app record one file, short-lived processes keep their CPU time, a history file per copy, lower idle cost. Corrects the own-cost figures published with 1.0.0. |
 | [1.0.0](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.0) | 2026-11-30 | 6d9d7da | 469 | The first release: Shortcuts and Spotlight actions, device batteries, drive health, settings sync through a folder, App updates, continuous internet quality and network recording (both off by default in the background), findings worded by a local model (off by default). Own cost (over budget) and accuracy in the notes; limits in [[Known limitations in 1.0]]. |
 | [0.1.0-beta.2](https://github.com/lvlohammadi/sightglass/releases/tag/v0.1.0-beta.2) | 2026-11-29 | 7bb6175 | 217 | History in every panel, per-process history, `history` and `receipt` commands, cluster frequency, developer actions, the optional privileged helper, panel layout, the Apple `container` adapter. Own cost and accuracy figures in the notes. |
 | [0.1.0-beta.1](https://github.com/lvlohammadi/sightglass/releases/tag/v0.1.0-beta.1) | 2026-11-29 | ef22d83 | 183 | The first pre-release. |
@@ -21,6 +22,6 @@ Each release has two files: `Sightglass-<version>.zip` and `SHA256SUMS.txt`. The
 
 ## Figures in the notes
 
-Measured figures in a release section carry the commit they were taken at. For 1.0.0, both at 94248b5: own cost menu bar only 0.83% of one core and 86 MB, the pinned CPU panel 4.50% and 131 MB, the main window 11.9% and 152 MB (one run), all over their CPU budgets; accuracy 271 of 272 verifier checks. For 0.1.0-beta.2: own cost at 0b35681 (menu bar only 0.21% of one core in Efficient; the CPU panel 3.45%, over its 2% budget at that run; later runs on a busy Mac ranged from 1.86% to 3.46%, so the budget question is open) and accuracy at 6ab6552 (240 of 243 verifier checks pass). See [[Performance modes and own cost]] and [[Accuracy]].
+Measured figures in a release section carry the commit they were taken at. For 1.0.1, both at 7ce595d: own cost menu bar only 0.59% of one core and 117 MB, the pinned CPU panel 3.12% and 138 MB, the main window 11.6% and 158 MB, all over their CPU budgets; accuracy 271 of 272 verifier checks. The own-cost figures published with 1.0.0 (at 94248b5) were measured while a second copy of the app shared the history file and are replaced by the 1.0.1 figures; accuracy at 1.0.0 was 271 of 272. For 0.1.0-beta.2: own cost at 0b35681 (menu bar only 0.21% of one core in Efficient; the CPU panel 3.45%, over its 2% budget at that run; later runs on a busy Mac ranged from 1.86% to 3.46%, so the budget question is open) and accuracy at 6ab6552 (240 of 243 verifier checks pass). See [[Performance modes and own cost]] and [[Accuracy]].
 
 How a release is prepared, and how its notes are built from CHANGELOG.md: [[Release process]].

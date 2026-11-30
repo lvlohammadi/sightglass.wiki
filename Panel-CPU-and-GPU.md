@@ -94,11 +94,12 @@ Definitions of every number are in [docs/ARCHITECTURE.md](https://github.com/lvl
 
 ## Own cost
 
-The CPU panel is the dearest panel to keep open, and in 1.0.0 it is **over its budget**. The budget for an open panel is 2% of one core ([PRD §9](https://github.com/lvlohammadi/sightglass/blob/main/docs/PRD.md)). Measured on an M3 Pro ([docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md)):
+The CPU panel is the dearest panel to keep open, and in 1.0.1 it is **over its budget**. The budget for an open panel is 2% of one core ([PRD §9](https://github.com/lvlohammadi/sightglass/blob/main/docs/PRD.md)). Measured on an M3 Pro ([docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md)):
 
 | Build | CPU panel pinned on screen | Verdict |
 |---|---|---|
-| v1.0.0 (94248b5), five minutes, 3 runs, quiet Mac | 4.50% of one core (4.27–4.51%), 131 MB peak | over the 2% and 120 MB budget |
+| v1.0.1 (7ce595d), five minutes, 2 runs, private history file | 3.12% of one core (3.10–3.14%), 138 MB peak | over the 2% and 120 MB budget |
+| v1.0.0 (94248b5), as published; a second copy shared the history file, so inflated | 4.50% of one core, 131 MB peak | superseded by 1.0.1 |
 | v0.1.0-beta.2 (0b35681), five minutes | 3.45% of one core, 44 MB peak footprint | over the 2% budget |
 | Before `perf/cpu-panel-cost` (d6da55d), 180 s | 3.86% of one core | over |
 | After `perf/cpu-panel-cost` (merged in 629f15d), 180 s | 3.42% of one core | still over |

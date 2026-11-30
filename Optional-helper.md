@@ -2,7 +2,7 @@
 
 `sightglass-helper` is an optional root daemon that lets Sightglass measure the processes of macOS and of other accounts (for example WindowServer and kernel tasks) instead of counting them in the remainder row. This page covers what it adds, why it is installed the way it is, how to install and remove it, the files it creates, its security model and its status states.
 
-**It has never been installed by the project.** It ships in 1.0.0, and the release notes list it under "Never tried by hand" (protocol 3, never installed): the code paths that run as root are covered by unit tests only, not by a run as root on a real Mac.
+**It has never been installed by the project.** It ships in 1.0.1, and the release notes list it under "Never tried by hand" (protocol 3, never installed): the code paths that run as root are covered by unit tests only, not by a run as root on a real Mac.
 
 ## What it adds
 
