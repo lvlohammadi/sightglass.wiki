@@ -1,6 +1,6 @@
 # Settings reference
 
-Every control in the Settings window, section by section, with its default and its effect, as of `main` at b109a19. The last column gives the key in the defaults domain `io.github.lvlohammadi.sightglass`, for scripting or for resetting one setting.
+Every control in the Settings window, section by section, with its default and its effect, as of release 1.0.0 and `main` at 339c12d. The last column gives the key in the defaults domain `io.github.lvlohammadi.sightglass`, for scripting or for resetting one setting.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/wiki/area-settings-dark.jpg">
@@ -93,13 +93,16 @@ The section starts with "No telemetry. Nothing else leaves this Mac." See [[Priv
 | Connections | **Public address lookup** | off | "the lookup service you choose". Same switch as the one in the Network area's Public address card. | `outbound.publicAddress` |
 | Connections | **AI provider status pages** | off | "status.openai.com, status.claude.com, …". Same switch as **Provider status** in the AI panel. | `ai.providerStatus.on.v1` |
 | Connections | **Codex live limits** | off | "Codex's server, through the codex command": runs `codex app-server` every 5 minutes. Same switch as **Live limits** on the Codex card. | `ai.codexCLI.on.v1` |
+| Connections | **Word findings with a local model** | off | "a model server on this Mac only (localhost); nothing leaves this Mac". The same switch as Privacy › Findings. | `insights.phrasing.enabled` |
 | Connections | **App updates: Homebrew** | off | "formulae.brew.sh, by Homebrew itself; nothing about your packages is sent". See [[Updates]]. | `outbound.appUpdatesHomebrew` |
 | Connections | **App updates: App Store** | off | "itunes.apple.com, with your App Store apps' bundle identifiers only". | `outbound.appUpdatesAppStore` |
 | Connections | **App updates: apps' own feeds** | off | "each app's own update feed host, one request per app". | `outbound.appUpdatesFeeds` |
 | Connections | **App updates: macOS** | off | "Apple's software update servers, through softwareupdate". | `outbound.appUpdatesMacOS` |
+| Background recording | **Record network usage in the background**, **Record internet quality in the background** | off | The same two switches as History › Background recording. | `history.recordNetworkInBackground`, `history.recordQualityInBackground` |
 | Coding tools | **Read Claude Code's usage files**, **Read Codex's usage files**, **Read Cursor's usage files**, **Read OpenCode's usage files** | off until you answer | "On this Mac only; nothing is sent". Until a tool is allowed, none of its files are read and its card shows a dash. The same switches as the consent card in the AI views. | `ai.localFiles.claude-code.v1`, `ai.localFiles.codex.v1`, `ai.localFiles.cursor.v1`, `ai.localFiles.opencode.v1` |
 | Coding tools | **Claude Code live limits** | off | Adds Sightglass as Claude Code's status line (in `~/.claude/settings.json`), which receives the plan's limits after each response. Shows "Status line in use" instead of a switch when another status line is set. Same switch as **Live limits** on the Claude Code card. | — (Claude Code's settings file) |
 | Coding tools | **Codex live limits** | off | The same value as Connections › Codex live limits. | `ai.codexCLI.on.v1` |
+| Findings | **Word findings with a local model**, **Model** | off; model empty ("Smallest listed") | "Uses a model server on this Mac (Ollama, LM Studio or similar) to reword each finding's sentence. A worded sentence is shown only when it keeps every number and name, and it is marked as generated. Alerts and notifications always use the rule's own sentence." **Model** names the model; empty uses the smallest one the server lists. | `insights.phrasing.enabled`, `insights.phrasing.model` |
 | Permissions | **Wi-Fi network name** | not asked | macOS shows the network name only to apps with Location access; Sightglass does not read your location. Shows **Allow** (not asked yet), **Allowed**, or **Open System Settings** (refused). | kept by macOS |
 | Privileged helper | **Status** and **Administrator**: **Install…**, **Update…**, **Remove…** | not installed | Status reads "Not installed", "Running, version …", "Installed version … is out of date" or "Installed, not answering: …". Installs, updates or removes the optional read-only root helper, through macOS's administrator prompt. Works only from the app in a bundle ("Install and remove work from the app in Applications."). The project has never installed it itself; see [[Optional helper]]. | — |
 
@@ -118,12 +121,14 @@ The history file is `~/Library/Application Support/Sightglass/history.sqlite`. "
 | On disk | **Keep** | 7, 30, 90, 365 days | 90 days | How long the coarsest history tier is kept. Moving to or from 7 days moves the recorded rows to the new tiers at the next launch. | `history.retentionDays` |
 | On disk | **Largest file** | 50 MB, 100 MB, 200 MB, 500 MB, 1 GB | 200 MB | When the file reaches this size, the oldest detail is first combined into coarser steps (totals are kept), and only then is the oldest history dropped. | `history.capMB` |
 | On disk | **Now** | — | — | The file's size on disk now (with its log), and **Show in Finder**. | — |
+| Background recording | **Record network usage in the background** | on, off | off | "Per-app traffic history, the Network traffic alert rule and Transferred in receipts, for every minute. Off: only minutes while the Network panel or window is open. Costs about 0.4% of one core." | `history.recordNetworkInBackground` |
+| Background recording | **Record internet quality in the background** | on, off | off | "A router round trip every minute (and the public target and DNS host when set), so drops appear on the Timeline. Off: quality is shown live in the Network panel and window and not recorded." | `history.recordQualityInBackground` |
 
 ## About
 
 | Row | Shows |
 |---|---|
-| **Version** | The version, for example `0.1.0-beta.2` |
+| **Version** | The version, for example `1.0.0` |
 | **Build** | The build number and the commit it was built from. Hidden when the app's bundle does not state them (a `swift run` build) |
 | **Licence** | MIT |
 | **Source code**, **Report a problem** | Links to the repository and to its issues |

@@ -1,6 +1,6 @@
 # Privacy and permissions
 
-Every connection Sightglass can make to another machine, what turns each one on or off, the system permissions it may ask for and when, and what it keeps on disk, as of `main` at b109a19. There is no telemetry, no analytics, no crash upload and no server run by the project.
+Every connection Sightglass can make to another machine, what turns each one on or off, the system permissions it may ask for and when, and what it keeps on disk, as of release 1.0.0 and `main` at 339c12d. There is no telemetry, no analytics, no crash upload and no server run by the project.
 
 ## Outbound connections
 
@@ -13,12 +13,13 @@ Every connection Sightglass can make to another machine, what turns each one on 
 | Claude Code live limits | off | none from Sightglass: Claude Code passes its limits to Sightglass's status-line command after each response | after each Claude Code response | **Claude Code live limits**, in Settings › Privacy › Coding tools and as **Live limits** on the Claude Code card in the AI views |
 | Public quality target (ICMP echo) | off | the address or name you enter | every quality round, while a network view is open | **Public target**, in the main window's Network area |
 | Speed test | runs only when started | Apple's servers, through macOS's `networkQuality` tool; loads the connection for about 15 s | on demand only | the speed test button in the Network panel or window |
-| Router probe (ICMP echo) | on while a network view is open | the router (default gateway) only | one round every few seconds, only while the Network panel or window is open | none; closing the view stops it |
+| Router probe (ICMP echo) | on while a network view is open | the router (default gateway) only | one round every few seconds while the Network panel or window is open; with **Record internet quality in the background** on (off by default), one round every 60, 30 or 15 s by mode, paused in Low Power Mode | closing the view stops it, unless background recording is on (Settings › History) |
 | DNS lookup timing | off | your DNS servers, for the host you name | with each probe round, once a host is set | **DNS test host**, in the Network window |
 | App updates: Homebrew | off | none from Sightglass; `brew outdated` may let Homebrew refresh its index from formulae.brew.sh | at most every 6 hours, and on **Check now** | **App updates: Homebrew** (Settings › Privacy › Connections), the same switch as on the Packages area's Updates card; see [[Updates]] |
 | App updates: App Store | off | itunes.apple.com, with each App Store app's bundle identifier and your region only | as above | **App updates: App Store** |
 | App updates: apps' own feeds | off | each app's own update feed host (Sparkle), one request per app | as above | **App updates: apps' own feeds** |
 | App updates: macOS | off | Apple's software update servers, through `softwareupdate --list` | as above | **App updates: macOS** |
+| Finding wording | off | a model server on this Mac only (loopback) | when a finding is shown, while on | **Word findings with a local model** (Settings › Privacy › Connections and › Findings) |
 | Local model servers | on | loopback only (`127.0.0.1`, `localhost`, `::1`), including the `/metrics` page of a llama.cpp or vLLM server | while the AI views read them | endpoints can be added and removed; any non-loopback host is refused |
 | Container runtimes | on | the runtime's local Unix socket (for example Docker's) | while a developer view reads them | none; nothing leaves the Mac |
 | Kubernetes | on when `kubectl` is installed and a context is set | only an API server on this Mac; a remote context is named and never queried | when the Developer area opens, then once a minute while it is open | none; see [[Kubernetes]] |
@@ -36,7 +37,7 @@ Details:
 - **Metrics endpoint.** `sightglass serve --metrics --port <n>` listens on `127.0.0.1` only, and only while that command runs; the app never starts it ([[Metrics endpoint]]).
 - **Public quality target.** The same probe sent to an address or name you enter in the Network area, so a drop past the router can be seen. Off until you enter one; remembered across launches. The command-line tool probes a public target only when given `sightglass net quality --target <host>`.
 
-**The Privacy › Connections list.** Settings › Privacy › Connections, and the first-run screen, list eight switches with where each goes: **Check for updates** ("api.github.com, once a day"), **Public address lookup** ("the lookup service you choose"), **AI provider status pages** ("status.openai.com, status.claude.com, …"), **Codex live limits** ("Codex's server, through the codex command") and the four **App updates** sources: Homebrew, App Store, apps' own feeds and macOS. Each is the one stored value for that connection ([`OutboundConnections.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Shell/FirstRun/OutboundConnections.swift)); the feature reads it before each call, and the switches in the Network area, the AI panel and Settings › General change the same value. Only **Check for updates** is on by default.
+**The Privacy › Connections list.** Settings › Privacy › Connections, and the first-run screen, list nine switches with where each goes: **Check for updates** ("api.github.com, once a day"), **Public address lookup** ("the lookup service you choose"), **AI provider status pages** ("status.openai.com, status.claude.com, …"), **Codex live limits** ("Codex's server, through the codex command"), **Word findings with a local model** ("a model server on this Mac only (localhost); nothing leaves this Mac") and the four **App updates** sources: Homebrew, App Store, apps' own feeds and macOS. Each is the one stored value for that connection ([`OutboundConnections.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Shell/FirstRun/OutboundConnections.swift)); the feature reads it before each call, and the switches in the Network area, the AI panel and Settings › General change the same value. Only **Check for updates** is on by default.
 
 | Switch | Defaults key |
 |---|---|

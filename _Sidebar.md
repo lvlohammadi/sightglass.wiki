@@ -42,6 +42,7 @@
 - [[Metrics endpoint]]
 
 **Trust**
+- [[Known limitations in 1.0]]
 - [[Accuracy]]
 - [[Performance modes and own cost]]
 - [[Privacy and permissions]]

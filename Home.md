@@ -2,7 +2,7 @@
 
 Sightglass is a macOS menu bar monitor that answers one question: what is using this Mac,
 and why. This wiki describes everything the app and its command-line tool do, setting by
-setting and figure by figure, as of pre-release 0.1.0-beta.2 and the `main` branch after it.
+setting and figure by figure, as of release 1.0.0 and the `main` branch after it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/banner-dark.jpg">
@@ -13,20 +13,11 @@ Sightglass runs on Apple silicon Macs with macOS 27 or later. It is free and ope
 (MIT), signed ad hoc rather than by Apple, and sends nothing anywhere unless you turn a
 feature on ([[Privacy and permissions]]).
 
-## Beta status
+## Status
 
-Sightglass is in pre-release. Here that means: the features described in this wiki are built and covered by tests, and the figures have been checked against the system's own tools (`top`, Activity Monitor, `vm_stat`, `ioreg` and others; see [[Accuracy]]). Settings and the history file may still change shape between pre-releases. I use it every day on one M3 Pro; no other chip has been tried.
+This is version 1.0.0 (2026-11-30). The features described in this wiki are built and covered by tests, and the figures have been checked against the system's own tools (`top`, Activity Monitor, `vm_stat`, `ioreg` and others; see [[Accuracy]]): 271 of 272 verifier checks pass. I use it every day on one M3 Pro; no other chip has been tried.
 
-Not yet tried by hand in the running app:
-
-- the optional privileged helper ([[Optional helper]]): never installed; its protocol and checks are unit-tested;
-- the adapter for Apple's `container` runtime: tested only against recorded command output;
-- Claude Code live limits through its status line;
-- Lens;
-- Open at Login;
-- alert notifications actually arriving on screen.
-
-One cost question is open: the CPU panel, pinned on screen, measured from 1.86% to 3.46% of one core across runs on a busy Mac, against a 2% budget. It is being re-measured on a quiet Mac ([docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md)); see [[Performance modes and own cost]].
+Its own cost is over every CPU budget in 1.0 (menu bar only 0.83% of one core, the pinned CPU panel 4.50%, the main window 11.9%; see [[Performance modes and own cost]]). What is off by default, never tried by hand or not built: [[Known limitations in 1.0]].
 
 ## Start here
 
@@ -37,6 +28,7 @@ One cost question is open: the CPU panel, pinned on screen, measured from 1.86% 
 | Change what the menu bar shows | [[Menu bar]] |
 | Look up one setting | [[Settings reference]] |
 | Fix something | [[Troubleshooting and FAQ]] |
+| Know what 1.0 does not do | [[Known limitations in 1.0]] |
 
 ## Using Sightglass
 
@@ -57,6 +49,7 @@ One cost question is open: the CPU panel, pinned on screen, measured from 1.86% 
 - [[Performance modes and own cost]]: what Sightglass itself costs, measured.
 - [[Privacy and permissions]]: every connection and every permission, with its switch.
 - [[Optional helper]]: what the privileged helper adds and how it is kept safe.
+- [[Known limitations in 1.0]]: off by default, not tried by hand, not built, over budget.
 
 ## The project
 

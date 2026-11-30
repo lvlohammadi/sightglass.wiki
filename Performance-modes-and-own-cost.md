@@ -84,6 +84,19 @@ The PRD sets a budget for the app's own use of the machine and asks that each re
 - Where the time goes was found with `sample(1)` and the Time Profiler (`xcrun xctrace`).
 - Machine: one Apple M3 Pro MacBook Pro (11 cores, 18 GB, macOS 27.2.1), on AC power, with other apps running. No other chip has been measured.
 
+### Figures for 1.0.0
+
+Five minutes per run at commit **94248b5**, 2026-11-30, default settings (Efficient; background network and quality recording off), with `scripts/measure-overhead.sh --pid --budget`. Each run started with the 1-minute load average under 3 or after waiting. These are the figures in the v1.0.0 release notes:
+
+| What is open | Runs | CPU, share of one core: median (range) | Footprint peak: median (range) | Budget | Verdict |
+|---|---|---|---|---|---|
+| Menu bar only | 3 | **0.83%** (0.79–0.85%) | 86 MB (85–87) | 0.5%, 80 MB | **over** (CPU and memory) |
+| CPU panel pinned | 3 | **4.50%** (4.27–4.51%) | 131 MB (95–132) | 2%, 120 MB | **over** (CPU and memory) |
+| Main window on Overview | 1 | **11.9%** | 152 MB | 5%, 200 MB | **CPU over**, memory within |
+| Menu bar only, background network recording on | 0 | not measured | | | |
+
+All three are over their CPU budgets in 1.0.0. The measuring was cut short to release: the window rests on one run, and the cost with background network recording on was not measured (the switch's own help says about 0.4% of one core). Against 461aede, before the menu-bar fixes in this release, the menu bar's memory peak no longer passes 100 MB and holds at about 86 MB, but its CPU figure did not move; that work (the sampler's tick, the history recorder's minute, AppKit re-rendering the status item) was not re-profiled after the fixes. The pinned panel's cost is SwiftUI's rendering of its per-second sections, with no cheap fix; the window's is the Overview's live sections. Every run: [docs/overhead.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/overhead.md).
+
 ### Figures for 0.1.0-beta.2
 
 Five minutes per state at commit **0b35681**, 2026-11-29 (the figures in the v0.1.0-beta.2 release notes):
@@ -97,9 +110,9 @@ Five minutes per state at commit **0b35681**, 2026-11-29 (the figures in the v0.
 
 The commits after 0b35681 in that pre-release were not re-measured.
 
-**Whether the CPU panel meets its 2% budget is open.** A later change, merged as pull request #34 (`perf/cpu-panel-cost`), gave each panel section only the values it displays and made the sections `Equatable` views. Measured over 180 s, the CPU panel went from 3.86% (before, at d6da55d) to 3.42% (after). Two runs on a busy Mac cannot separate that difference from load. What remains is the work of the values that change every second (gauge, bars, core cells, graphs), which SwiftUI rebuilds and Core Animation commits once a second, plus about 0.9% of a core for the engine.
+Between the two releases: a change, merged as pull request #34 (`perf/cpu-panel-cost`), gave each panel section only the values it displays and made the sections `Equatable` views. Measured over 180 s, the CPU panel went from 3.86% (before, at d6da55d) to 3.42% (after). Two runs on a busy Mac cannot separate that difference from load. What remains is the work of the values that change every second (gauge, bars, core cells, graphs), which SwiftUI rebuilds and Core Animation commits once a second, plus about 0.9% of a core for the engine.
 
-On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, while other builds and tests ran on the same Mac, gave 1.86% (`main` at 629f15d, 43 MB peak, load average 8.6 at start), 2.03% and 3.46% (an experimental branch that drew the gauges, bars, core map and graphs as one Core Graphics bitmap each; it showed no measurable gain, raised the footprint and was not kept). So the panel's figure ranged from 1.86% to 3.46% of one core across runs, and whether it is under 2% is open until it is re-measured on a quiet Mac with three runs per build (docs/overhead.md, "The CPU panel on a busy Mac"). The process sweep plus owner aggregation costs about 0.2 to 0.4% of a core every 2 s; it already caches each process's name, path, arguments and responsible process. The remaining option named in docs/overhead.md, a slower panel refresh in Efficient mode, has not been taken.
+On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, while other builds and tests ran on the same Mac, gave 1.86% (`main` at 629f15d, 43 MB peak, load average 8.6 at start), 2.03% and 3.46% (an experimental branch that drew the gauges, bars, core map and graphs as one Core Graphics bitmap each; it showed no measurable gain, raised the footprint and was not kept). So the panel's figure ranged from 1.86% to 3.46% of one core across runs on a busy Mac; the three runs for 1.0.0 above settled it at 4.50%, over the 2% budget. The process sweep plus owner aggregation costs about 0.2 to 0.4% of a core every 2 s; it already caches each process's name, path, arguments and responsible process. The remaining option named in docs/overhead.md, a slower panel refresh in Efficient mode, has not been taken.
 
 ### Earlier figures
 
@@ -108,9 +121,11 @@ On 2026-11-30 three more 180 s runs of the pinned CPU panel in Efficient mode, w
 | 0.1.0-beta.1 (ca7bb87) | 0.50% (Efficient), 2.18% (Balanced) | 4.37% | 3.38% | docs/overhead.md |
 | Mode runs (c17c7cd) | Efficient 0.28%, Balanced 0.62%, Detailed 0.79% | 2.41% (Efficient) | 1.94% (Efficient) | docs/overhead.md, "Performance modes" |
 
-Settings › Performance shows one figure per mode under the picker, with where it was measured: "Measured at 0.1.0-beta.2: 0.21% of one core with only the menu bar" (Efficient), 0.75% at 0.1.0-beta.2 (Balanced), and 0.79% at c17c7cd (Detailed, not re-measured for 0.1.0-beta.2). They come from one table, `measured` in [`Sources/SightglassUI/Models/PerformanceModeInfo.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Models/PerformanceModeInfo.swift); docs/overhead.md names it, and after a release is measured that table gets its figures and release name. A mode that was not re-measured keeps its older figure and commit.
+Settings › Performance shows one figure per mode under the picker, with where it was measured: "Measured at 1.0.0: 0.83% of one core with only the menu bar" (Efficient), 0.75% at 0.1.0-beta.2 (Balanced), and 0.79% at c17c7cd (Detailed). Only Efficient was re-measured for 1.0.0. They come from one table, `measured` in [`Sources/SightglassUI/Models/PerformanceModeInfo.swift`](https://github.com/lvlohammadi/sightglass/blob/main/Sources/SightglassUI/Models/PerformanceModeInfo.swift); docs/overhead.md names it, and after a release is measured that table gets its figures and release name. A mode that was not re-measured keeps its older figure and commit.
 
 The engine on its own, counted on its thread for one simulated minute (`TickBudgetTests`, menu bar showing CPU, memory and network): Efficient 35 ms, Balanced 58 ms, Detailed 98 ms, that is 0.06%, 0.10% and 0.16% of a core. The rest of each mode's cost is the main thread drawing what changed.
+
+Two recordings run with no view open only when switched on, both off by default in 1.0: **Record network usage in the background** and **Record internet quality in the background** (Settings › History › Background recording, and the same group in Settings › Privacy). Off, per-app network use and internet quality are recorded only while a Network panel or window is open.
 
 Recording history to SQLite added about 0.2 points of CPU and 5 MB of footprint in one five-minute Efficient run (build 9599155).
 
@@ -129,6 +144,6 @@ What Sightglass does about it:
 - The default refresh is 2 s, and 5 s or **Glyph only** are offered for a lower cost.
 - Each cell's own drawing is small: 17 to 174 µs per redraw depending on the style (`MenuBarCostTests`), against AppKit's 12 ms.
 
-The 0.21% Efficient figure at 0b35681 came after the module monitors were made lazy: before that, the history recorder built every module at launch and the network monitor opened its per-connection feed at once, so it ran in every state.
+The 0.21% Efficient figure at 0b35681 (0.1.0-beta.2) came after the module monitors were made lazy: before that, the history recorder built every module at launch and the network monitor opened its per-connection feed at once, so it ran in every state.
 
 See also [[Accuracy]], [[Menu bar]], [[Settings reference]].

@@ -96,6 +96,16 @@ A full run takes about 10 minutes; `--idle 3 --load 3` is a quick look. The exit
 
 `sightglass-verify measure --pid <pid> [--seconds 300]` measures a running process's CPU time, energy, wakeups and footprint every 10 s: the own-cost check described in [[Performance modes and own cost]].
 
+## Results at 1.0.0
+
+One full run with default rounds (30 idle, 30 load) of the release `sightglass` at commit **94248b5**, 2026-11-30, starting at a load average of 3.0: **271 of 272 checks pass.** There was one run only, so whether the failure reproduces is not known.
+
+| Check | What happened |
+|---|---|
+| `history: load child core-seconds` (load) | The recorded history held **0.0 s** of a short-lived busy child process's CPU time against 40.0 s from `proc_pid_rusage`; 0 of 8 rounds inside ±10%. In two runs at 461aede it held 33.6 s (4 of 8). The history's handling of process instances changed in 1.0.0 (looked up on demand, pruned with their data), which is the first place to look. It is being fixed for 1.0.1. |
+
+The cluster frequency and swap growth checks, which failed at 461aede, pass after their fixes. Every check is listed in [docs/accuracy-audit.md](https://github.com/lvlohammadi/sightglass/blob/main/docs/accuracy-audit.md).
+
 ## Results at 0.1.0-beta.2
 
 A full run with default rounds (30 idle, 30 load) at commit **6ab6552**, 2026-11-29, on an M3 Pro with other apps running: **240 of 243 checks pass.** The commits after 6ab6552 in the release change how coding-tool usage is read and the Insights model, not the engine or the verifier.
