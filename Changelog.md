@@ -9,10 +9,11 @@ Where to find what changed in each version of Sightglass. The full list of chang
 
 ## Published releases
 
-All are signed ad hoc and not notarised (see [[Installation]]). 1.0.0 is the first stable release, 1.0.1 a fix release, 1.0.2 a cost release, 1.0.3 a Developer release and 1.0.4 a settings release after it; the two before them are pre-releases.
+All are signed ad hoc and not notarised (see [[Installation]]). 1.0.0 is the first stable release, 1.0.1 a fix release, 1.0.2 a cost release, 1.0.3 a Developer release, 1.0.4 a settings release and 1.0.5 a verification release after it; the two before them are pre-releases.
 
 | Version | Published | Tag commit | Build | Notes |
 |---|---|---|---|---|
+| [1.0.5](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.5) | 2026-12-04 | faf89be | 715 | A verification release: the efficiency-cluster frequency check keeps the cluster busy (10 of 10 under load), history checks without a recorder are skipped, test runs no longer pile up preferences. |
 | [1.0.4](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.4) | 2026-12-04 | 4c3d376 | 711 | A settings release: every choice kept across updates, downgrades and reinstalls (read field by field over its default, unreadable values kept aside), one-time migrations at launch; the verifier's load lasts as long as its rounds. |
 | [1.0.3](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.3) | 2026-12-04 | 0cd79d8 | 704 | A Developer release: remove a worktree (with its branch by git's safe delete), Settings › Developer, richer worktree, build and agent rows, three-state fixes across panels and commands. Accuracy in the notes; own cost not re-measured. |
 | [1.0.2](https://github.com/lvlohammadi/sightglass/releases/tag/v1.0.2) | 2026-11-30 | 47e21a5 | 489 | A cost release: the Overview's owner table redraws only what changed and keeps one process classifier, per-site network history loads on first use, cheaper history upkeep, the verifier's per-process reference. Own cost and accuracy in the notes. |

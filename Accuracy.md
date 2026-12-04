@@ -96,7 +96,7 @@ A full run took about 75 minutes on a busy M3 Pro (each round waits for the comm
 
 `sightglass-verify measure --pid <pid> [--seconds 300]` measures a running process's CPU time, energy, wakeups and footprint every 10 s: the own-cost check described in [[Performance modes and own cost]].
 
-## After 1.0.4: efficiency-cluster frequency
+## 1.0.5: efficiency-cluster frequency
 
 The `cpu.efficiencyFrequencyHz` failure at 1.0.3 (17 of 23 rounds) was the reference, not the reading. The reference was one background-priority child's cycles, which equal the cluster's frequency only while that child keeps the cluster busy; on a busy Mac the cluster also ran other work, at other frequencies, while the child waited, and Sightglass's cluster average read 1–5% under it. The verifier now runs one background child per efficiency core: 10 of 10 rounds inside ±5% at load 11 (worst +2.7%). History checks with nothing recorded in the span are skipped with a note instead of failing.
 
