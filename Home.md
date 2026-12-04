@@ -2,7 +2,7 @@
 
 Sightglass is a macOS menu bar monitor that answers one question: what is using this Mac,
 and why. This wiki describes everything the app and its command-line tool do, setting by
-setting and figure by figure, as of release 1.0.3 and the `main` branch after it.
+setting and figure by figure, as of release 1.0.4 and the `main` branch after it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lvlohammadi/sightglass/main/docs/screenshots/banner-dark.jpg">

@@ -92,7 +92,7 @@ swift build -c release
 | `--loopback <MiB/s>` | 50 | Loopback transfer during load |
 | `--markdown <file>`, `--evidence <file>` | none | Also write the results table and the evidence notes |
 
-A full run takes about 10 minutes; `--idle 3 --load 3` is a quick look. The exit status is 0 when every check passes, 1 when any fails, 64 on a usage error. It needs no `sudo`, installs nothing, and writes only inside a temporary folder that it deletes at the end. Each load process exits when the verifier goes away, and after 30 minutes at most.
+A full run took about 75 minutes on a busy M3 Pro (each round waits for the command and the reference readings); `--idle 3 --load 3` is a quick look. The exit status is 0 when every check passes, 1 when any fails, 64 on a usage error. It needs no `sudo`, installs nothing, and writes only inside a temporary folder that it deletes at the end. Each load process exits when the verifier goes away, and after 30 minutes or 4 minutes per load round plus 10, whichever is longer; before this, 30 load rounds on a busy Mac outlived the 30-minute limit and the last rounds were measured without their load (the missing-value failures at 1.0.3). If a load process stops early, the load phase ends there with a note.
 
 `sightglass-verify measure --pid <pid> [--seconds 300]` measures a running process's CPU time, energy, wakeups and footprint every 10 s: the own-cost check described in [[Performance modes and own cost]].
 

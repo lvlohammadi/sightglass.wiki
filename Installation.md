@@ -160,7 +160,9 @@ make app
 cp -R build/Sightglass.app /Applications/   # after quitting the running copy
 ```
 
-Your settings and recorded history are kept across updates: they live outside the app bundle (see below).
+Your settings and recorded history are kept across updates, downgrades and reinstalls: they live outside the app bundle (see below), so replacing the app, moving it to the Bin and installing it again, or switching between the downloaded and the Homebrew copy (same bundle identifier) keeps them. Only deleting the files under [Uninstalling](#uninstalling) removes them.
+
+From 1.0.4, a setting stored by another version is read field by field: a choice a newer version added falls back to its default alone, an option this version does not know is left out alone, and the stored value is kept aside under `<setting>.unreadable` in the defaults domain for a later version to read. Settings whose stored form changes are converted once, at launch, before anything reads them; an older copy opened afterwards does not undo that. An imported settings file or a synced folder written by an older version is converted the same way on the next launch.
 
 ## Uninstalling
 
