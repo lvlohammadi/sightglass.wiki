@@ -43,7 +43,7 @@ These apply to `vitals`, `top` and `ports`. Other commands take the options list
 | `--processes` | `top`: one row per process (with its owner) instead of per owner |
 | `--sample` | `vitals`, `top`: sample here instead of reading the running app's sample |
 | `-h`, `--help` | Show the help |
-| `--version` | Show the version (`sightglass 1.0.2`) |
+| `--version` | Show the version (`sightglass 1.0.3`) |
 
 ## Commands
 
@@ -72,7 +72,9 @@ These apply to `vitals`, `top` and `ports`. Other commands take the options list
 
 ### vitals
 
-Options: `--interval`, `--sample`, `--json`.
+Options: `--interval`, `--sample`, `--json`. `--interval` applies only with `--sample`; on its own
+it exits 64, because without `--sample` the figures come from the running app and no interval is
+taken.
 
 ```sh
 sightglass vitals --sample
@@ -81,7 +83,7 @@ sightglass vitals --sample
 Example output:
 
 ```text
-Sightglass 1.0.2 · MacBook Pro · M3 Pro · 18 GB · macOS 27.2.1 · up 2 d 4 h
+Sightglass 1.0.3 · MacBook Pro · M3 Pro · 18 GB · macOS 27.2.1 · up 2 d 4 h
 
 CPU       12%   user 8%  system 4%   load 2.10 2.35 2.40
           performance 18%  efficiency 9%   5 performance + 6 efficiency cores
@@ -104,6 +106,8 @@ The disk line gives the boot volume's size, the space free now, and the space ma
 ### top
 
 Options: `--count`, `--by`, `--worktrees`, `--processes`, `--interval`, `--sample`, `--json`.
+As with `vitals`, `--interval` without `--sample` exits 64. `--worktrees` ends with a row for what
+the listed worktrees leave out, so the rows add up to the machine's total.
 
 ```sh
 sightglass top --by memory --count 4
@@ -227,6 +231,10 @@ Window 2.00 s. CPU is a share of one core. State (≈) is an estimate; --json gi
 
 A dash in WORKTREE means the agent does not run inside a worktree. `<0.1%` is a trace of CPU; `0.0%` is exactly zero.
 
+In `--json`, each agent may carry `activitySince`, the time its current state (working or
+waiting) began, as ISO 8601. It is left out when the state is inferred from CPU alone, because
+then no start time is known.
+
 ### containers
 
 Usage: `sightglass containers [--interval <s>] [--json]`
@@ -279,7 +287,7 @@ Usage: `sightglass deps|caches|toolchains|updates [options]`. See [[Developer to
 | `--json` | Machine-readable output |
 | `--root <path>` | `deps`: folder to search (repeatable; default: your home folder without Library) |
 | `--with-stores` | `deps`: also measure the package stores the folders link to, and count them together |
-| `--no-size` | Do not measure sizes |
+| `--no-size` | Do not measure sizes. With `deps --json`, `totalAllocatedBytes` and `totalExclusiveBytes` are left out rather than written as 0 |
 | `--cache-file <path>` | Reuse and update measurements saved in this file (default: `~/Library/Application Support/Sightglass/scan-cache.json`) |
 | `--refresh` | Measure every folder again instead of reusing saved measurements |
 | `--count <n>` | Rows to show in tables (default: all) |
@@ -359,7 +367,7 @@ Usage: `sightglass history [--last 1h | --from <ISO8601> --to <ISO8601>] [--step
 | Option | Meaning |
 |---|---|
 | `--last <span>` | Range ending now: `s`, `m`, `h` or `d` (30m, 2h, 7d). Default: the last hour |
-| `--from`, `--to` | An ISO 8601 range, such as `2026-11-29T08:00:00Z` |
+| `--from`, `--to` | An ISO 8601 range, such as `2026-11-29T08:00:00Z`. `--to` alone is the hour before it. `--last` together with `--from` or `--to` exits 64 |
 | `--step <s>` | Seconds per row (1 to 86400, default 60) |
 | `--count <n>` | Owners and processes to list (1 to 100, default 8) |
 | `--db <path>` | History database (default `~/Library/Application Support/Sightglass/history.sqlite`) |
